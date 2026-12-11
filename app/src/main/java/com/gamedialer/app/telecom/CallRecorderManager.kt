@@ -89,8 +89,15 @@ class CallRecorderManager(private val context: Context) {
                 MediaRecorder.AudioSource.VOICE_COMMUNICATION
             ).distinct()
         } else {
+            // Non-rooted phones lack CAPTURE_AUDIO_OUTPUT; never call VOICE_CALL as it can
+            // crash/hang MediaRecorder on strict OEM audio HALs (e.g. Funtouch OS).
+            val safePreferred = if (preferredSource == MediaRecorder.AudioSource.VOICE_CALL) {
+                MediaRecorder.AudioSource.VOICE_RECOGNITION
+            } else {
+                preferredSource
+            }
             listOf(
-                preferredSource,
+                safePreferred,
                 MediaRecorder.AudioSource.VOICE_RECOGNITION,
                 MediaRecorder.AudioSource.MIC,
                 MediaRecorder.AudioSource.VOICE_COMMUNICATION
@@ -100,10 +107,12 @@ class CallRecorderManager(private val context: Context) {
         val accContext = CallRecorderAccessibilityService.instance
 
         for (source in fallbackOrder) {
-            val useContext = if (source == MediaRecorder.AudioSource.VOICE_CALL && hasPrivCapture) {
-                context
+            val candidateContexts = if (source == MediaRecorder.AudioSource.VOICE_CALL && hasPrivCapture) {
+                listOf(context)
+            } else if (accContext != null && accContext !== context) {
+                listOf(accContext, context)
             } else {
-                accContext ?: context
+                listOf(context)
             }
             val sampleRates = if (source == MediaRecorder.AudioSource.VOICE_CALL) {
                 listOf(48_000, 16_000, 44_100)
@@ -111,37 +120,37 @@ class CallRecorderManager(private val context: Context) {
                 listOf(44_100)
             }
 
-            for (rate in sampleRates) {
-                val mr = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    MediaRecorder(useContext)
-                } else {
-                    @Suppress("DEPRECATION")
-                    MediaRecorder()
-                }
-                try {
-                    mr.setAudioSource(source)
-                    mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-                    mr.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                    mr.setAudioEncodingBitRate(128_000)
-                    mr.setAudioSamplingRate(rate)
-                    mr.setOutputFile(tempFile.absolutePath)
-                    mr.prepare()
-                    mr.start()
-                    recorder = mr
-                    currentTempFile = tempFile
-                    isRecording = true
-                    lastActiveSourceLabel = sourceDisplayName(source, hasPrivCapture)
-                    return true
-                } catch (e: Exception) {
-                    lastError = e.localizedMessage ?: "Recorder failed"
+            for (useContext in candidateContexts) {
+                for (rate in sampleRates) {
+                    var mr: MediaRecorder? = null
                     try {
-                        mr.release()
-                    } catch (_: Exception) {
+                        mr = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            MediaRecorder(useContext)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            MediaRecorder()
+                        }
+                        mr.setAudioSource(source)
+                        mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                        mr.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                        mr.setAudioEncodingBitRate(128_000)
+                        mr.setAudioSamplingRate(rate)
+                        mr.setOutputFile(tempFile.absolutePath)
+                        mr.prepare()
+                        mr.start()
+                        recorder = mr
+                        currentTempFile = tempFile
+                        isRecording = true
+                        lastActiveSourceLabel = sourceDisplayName(source, hasPrivCapture)
+                        return true
+                    } catch (t: Throwable) {
+                        lastError = t.localizedMessage ?: "Recorder failed"
+                        runCatching { mr?.release() }
                     }
                 }
             }
         }
-        tempFile.delete()
+        runCatching { tempFile.delete() }
         return false
     }
 

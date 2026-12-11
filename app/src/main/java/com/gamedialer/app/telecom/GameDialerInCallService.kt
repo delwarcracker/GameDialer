@@ -292,37 +292,40 @@ class GameDialerInCallService : InCallService(), CallController {
     }
 
     override fun toggleRecording() {
-        if (recorderManager.isRecording) {
-            val savedUri = recorderManager.stopRecording()
-            CallStateStore.updateRecording(false)
-            if (savedUri != null) {
-                Toast.makeText(this, "Recording saved in Recordings tab", Toast.LENGTH_SHORT).show()
-            }
-        } else {
-            CallStateStore.callState.value?.let { startCallForeground(it, includeMicrophone = true) }
-            val call = primaryCall()
-            val (num, name) = call?.let { displayTitleFor(it) } ?: ("" to null)
-            val label = name?.takeIf { n -> n.isNotBlank() } ?: num.ifBlank { "Call" }
-            val ts = call?.let { connectTimes[it] } ?: System.currentTimeMillis()
-            val started = recorderManager.startRecording(label, num, ts)
-            CallStateStore.updateRecording(started)
-            if (started) {
-                val srcLabel = recorderManager.lastActiveSourceLabel ?: "Mic"
-                Toast.makeText(this, "Recording: $srcLabel", Toast.LENGTH_SHORT).show()
-                if (GameModePrefs.settings.value.autoSpeakerWhenRecording &&
-                    !CallRecorderManager.hasCaptureAudioOutput(this)
-                ) {
-                    setSpeakerEnabled(true)
+        runCatching {
+            if (recorderManager.isRecording) {
+                val savedUri = recorderManager.stopRecording()
+                CallStateStore.updateRecording(false)
+                if (savedUri != null) {
+                    Toast.makeText(this, "Recording saved in Recordings tab", Toast.LENGTH_SHORT).show()
                 }
             } else {
-                Toast.makeText(
-                    this,
-                    recorderManager.lastError ?: "Could not start recording",
-                    Toast.LENGTH_SHORT
-                ).show()
+                val isRootPriv = CallRecorderManager.hasCaptureAudioOutput(this)
+                if (isRootPriv) {
+                    CallStateStore.callState.value?.let { startCallForeground(it, includeMicrophone = true) }
+                }
+                val call = primaryCall()
+                val (num, name) = call?.let { displayTitleFor(it) } ?: ("" to null)
+                val label = name?.takeIf { n -> n.isNotBlank() } ?: num.ifBlank { "Call" }
+                val ts = call?.let { connectTimes[it] } ?: System.currentTimeMillis()
+                val started = recorderManager.startRecording(label, num, ts)
+                CallStateStore.updateRecording(started)
+                if (started) {
+                    val srcLabel = recorderManager.lastActiveSourceLabel ?: "Mic"
+                    Toast.makeText(this, "Recording: $srcLabel", Toast.LENGTH_SHORT).show()
+                    if (GameModePrefs.settings.value.autoSpeakerWhenRecording && !isRootPriv) {
+                        setSpeakerEnabled(true)
+                    }
+                } else {
+                    Toast.makeText(
+                        this,
+                        recorderManager.lastError ?: "Could not start recording",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
+            refreshOutputs()
         }
-        refreshOutputs()
     }
 
     private fun startCallForeground(uiState: CallUiState, includeMicrophone: Boolean = false) {
@@ -387,28 +390,36 @@ class GameDialerInCallService : InCallService(), CallController {
     }
 
     private fun maybeStartAutoRecording(call: Call) {
-        val mode = GameModePrefs.settings.value.autoRecordMode
-        if (mode == AutoRecordMode.OFF) return
-        val (number, contactName) = displayTitleFor(call)
-        val isUnknown = lookupContactName(number) == null
-        val shouldRecord = when (mode) {
-            AutoRecordMode.ALL_CALLS -> true
-            AutoRecordMode.UNKNOWN_NUMBERS -> isUnknown
-            AutoRecordMode.OFF -> false
-        }
-        if (shouldRecord) {
-            CallStateStore.callState.value?.let {
-                startCallForeground(it, includeMicrophone = true)
+        runCatching {
+            val mode = GameModePrefs.settings.value.autoRecordMode
+            if (mode == AutoRecordMode.OFF) return
+            val (number, contactName) = displayTitleFor(call)
+            val isUnknown = lookupContactName(number) == null
+            val shouldRecord = when (mode) {
+                AutoRecordMode.ALL_CALLS -> true
+                AutoRecordMode.UNKNOWN_NUMBERS -> isUnknown
+                AutoRecordMode.OFF -> false
             }
-            val label = contactName?.takeIf { it.isNotBlank() } ?: number.ifBlank { "Call" }
-            val ts = connectTimes[call] ?: System.currentTimeMillis()
-            val started = recorderManager.startRecording(label, number, ts)
-            CallStateStore.updateRecording(started)
-            if (started &&
-                GameModePrefs.settings.value.autoSpeakerWhenRecording &&
-                !CallRecorderManager.hasCaptureAudioOutput(this)
-            ) {
-                setSpeakerEnabled(true)
+            if (shouldRecord) {
+                val isRootPriv = CallRecorderManager.hasCaptureAudioOutput(this)
+                // Only elevate with startForeground(PHONE_CALL | MICROPHONE) on rooted priv-app;
+                // non-rooted Android 14/15 OEMs (e.g. iQOO/Vivo Funtouch OS) can throw
+                // RemoteServiceException / FGS crash when InCallService promotes itself.
+                if (isRootPriv) {
+                    CallStateStore.callState.value?.let {
+                        startCallForeground(it, includeMicrophone = true)
+                    }
+                }
+                val label = contactName?.takeIf { it.isNotBlank() } ?: number.ifBlank { "Call" }
+                val ts = connectTimes[call] ?: System.currentTimeMillis()
+                val started = recorderManager.startRecording(label, number, ts)
+                CallStateStore.updateRecording(started)
+                if (started &&
+                    GameModePrefs.settings.value.autoSpeakerWhenRecording &&
+                    !isRootPriv
+                ) {
+                    setSpeakerEnabled(true)
+                }
             }
         }
     }

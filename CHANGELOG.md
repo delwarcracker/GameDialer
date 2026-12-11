@@ -1,5 +1,9 @@
 # GameDialer Changelog
 
+## v2.7 (Build 18)
+- **Non-Root Call Recording Crash Fix (iQOO 9 / Vivo / Android 14–15):** Skipped unnecessary `startForeground(PHONE_CALL | MICROPHONE)` promotion on non-rooted devices (`!hasCaptureAudioOutput`), skipped restricted `VOICE_CALL` source on non-rooted devices, and guarded `MediaRecorder(useContext)` creation cleanly inside `try/catch(Throwable)`.
+- **Rooted Devices Preserved 100%:** Rooted KernelSU/Magisk priv-app installations continue using privileged `startForeground` + `VOICE_CALL` internal 2-way recording unchanged.
+
 ## v2.6 (Build 17)
 - **Non-Root APK (`GameDialer-v2.6-release.apk`) vs Root ZIP (`GameDialer-v2.6-KernelSU.zip`):** Clear labels in Update Pop-up, About dialog, and Setup screen (`APK (Non-Root)` vs `Root (.zip)` for KernelSU/Magisk).
 - **iQOO / Vivo Funtouch OS & Non-Root Incoming Call Crash Fix:** Removed unnecessary `startForeground()` from `InCallService.onCallAdded()` (preventing async `RemoteServiceException` / `BadForegroundServiceNotificationException` crashes on Android 14/15).

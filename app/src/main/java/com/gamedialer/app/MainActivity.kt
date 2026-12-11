@@ -675,7 +675,7 @@ class MainActivity : ComponentActivity() {
                                 onShowKernelSuInfo = {
                                     Toast.makeText(
                                         this@MainActivity,
-                                        "Rooted only: flash /Download/GameDialer-v2.6-KernelSU.zip in KernelSU/Magisk & reboot",
+                                        "Rooted only: flash /Download/GameDialer-v2.7-KernelSU.zip in KernelSU/Magisk & reboot",
                                         Toast.LENGTH_LONG
                                     ).show()
                                 },

@@ -1,8 +1,8 @@
 {
-  "versionCode": 17,
-  "versionName": "2.6",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.6/GameDialer-v2.6-release.apk",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.6/GameDialer-v2.6-KernelSU.zip",
+  "versionCode": 18,
+  "versionName": "2.7",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.7/GameDialer-v2.7-release.apk",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.7/GameDialer-v2.7-KernelSU.zip",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "iQOO / Vivo / Non-Root Fix: removed incoming startForeground() crash, added official CallStyle + rasterized Bitmap RemoteViews, Full-Screen Intent & OEM settings helper, and clear APK (Non-Root) vs Root (.zip) labels."
+  "notes": "Fixes non-rooted Auto/Manual Call Recording crash on iQOO 9 & Android 14/15 (keeps rooted KernelSU VOICE_CALL & FGS intact; skips foreground promotion & VOICE_CALL on non-rooted devices and wraps MediaRecorder creation safely)."
 }

@@ -7,15 +7,15 @@
   </p>
   <p>
     <a href="https://github.com/delwarcracker/GameDialer/releases/latest">
-      <img src="https://img.shields.io/badge/Latest%20Release-v2.6-00D65B?style=for-the-badge" alt="Latest Release v2.6" />
+      <img src="https://img.shields.io/badge/Latest%20Release-v2.7-00D65B?style=for-the-badge" alt="Latest Release v2.7" />
     </a>
     <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-38BDF8?style=for-the-badge" alt="Android 8.0+" />
     <img src="https://img.shields.io/badge/Root%20%26%20Non--Root-Supported-A855F7?style=for-the-badge" alt="Root & Non-Root" />
   </p>
   <p>
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v2.6/GameDialer-v2.6-release.apk"><strong>Download APK (Non-Root)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v2.7/GameDialer-v2.7-release.apk"><strong>Download APK (Non-Root)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v2.6/GameDialer-v2.6-KernelSU.zip"><strong>Download Root Module (.zip for KernelSU / Magisk)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v2.7/GameDialer-v2.7-KernelSU.zip"><strong>Download Root Module (.zip for KernelSU / Magisk)</strong></a>
   </p>
 </div>
 
@@ -81,8 +81,8 @@ On Android, normal dialers hijack your entire screen whenever a call rings — m
 
 | Device Type | Which File to Download | How to Install |
 | :--- | :--- | :--- |
-| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v2.6-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v2.6/GameDialer-v2.6-release.apk) | Install the APK directly, open **Setup**, and set GameDialer as your **Default Phone App**. |
-| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v2.6-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v2.6/GameDialer-v2.6-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
+| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v2.7-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v2.7/GameDialer-v2.7-release.apk) | Install the APK directly, open **Setup**, and set GameDialer as your **Default Phone App**. |
+| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v2.7-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v2.7/GameDialer-v2.7-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
 
 ### Recommended Setup Checklist (Especially Non-Root Vivo / iQOO / Xiaomi / Realme)
 1. Open **Setup** tab → set **Default phone app** & allow **Phone / Contacts / Notifications**.
