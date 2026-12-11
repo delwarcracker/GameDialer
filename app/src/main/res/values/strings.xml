@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">GameDialer</string>
+    <string name="tile_game_mode">Game Mode</string>
+    <string name="accessibility_recorder_desc">Detects when games open/close to toggle Game Mode automatically and helps capture call audio cleanly on non-root Android 10–16.</string>
+</resources>

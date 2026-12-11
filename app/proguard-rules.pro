@@ -1,0 +1,3 @@
+-keep class com.gamedialer.app.** { *; }
+-dontwarn android.telecom.**
+-dontwarn android.app.role.**

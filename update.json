@@ -1,0 +1,8 @@
+{
+  "versionCode": 13,
+  "versionName": "2.2",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.2/GameDialer-v2.2-release.apk",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.2/GameDialer-v2.2-KernelSU.zip",
+  "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
+  "notes": "Auto Game Mode detection, Saved Contact priority over CNAP ID, GitHub In-App Updater & KernelSU Zip downloader, Notification Banner Card, Ear Proximity screen-off, and 2-way KernelSU call recording."
+}

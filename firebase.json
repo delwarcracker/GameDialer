@@ -1,0 +1,14 @@
+{
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "GameDialer",
+        "supportEmail": "askpakur@gmail.com",
+        "authorizedRedirectUris": [
+          "https://firelogin-app-20261209.firebaseapp.com/__/auth/handler"
+        ]
+      }
+    }
+  }
+}

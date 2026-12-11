@@ -1,0 +1,92 @@
+{
+  "project_info": {
+    "project_number": "249066016167",
+    "project_id": "firelogin-app-20261209",
+    "storage_bucket": "firelogin-app-20261209.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:249066016167:android:d00725a8c5e1495a13fa82",
+        "android_client_info": {
+          "package_name": "com.firelogin.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "249066016167-galh6k7pu65etp1it70r8pdg5qcj40l3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.firelogin.app",
+            "certificate_hash": "eb5be2d1342f60e41c9f3101ae4e77212ff09739"
+          }
+        },
+        {
+          "client_id": "249066016167-lo34o1fb57fhk6obb8sb51f9bffsco45.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.firelogin.app",
+            "certificate_hash": "1a8768f347b831c8c9efed8ac1ae3dd88d00be67"
+          }
+        },
+        {
+          "client_id": "249066016167-vbseimdp7m4aoki5ulg72vk2ma3v7fke.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5jCjEz7P6GBAuuQlmiR8b1ihL11mGEEI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "249066016167-vbseimdp7m4aoki5ulg72vk2ma3v7fke.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:249066016167:android:4faeb9b3769484f213fa82",
+        "android_client_info": {
+          "package_name": "com.gamedialer.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "249066016167-0grnp28q3u5vqeskvgfgre1bua1s9qjk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gamedialer.app",
+            "certificate_hash": "099808e3ab27f4cb891c34065b9a690270b90938"
+          }
+        },
+        {
+          "client_id": "249066016167-vbseimdp7m4aoki5ulg72vk2ma3v7fke.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5jCjEz7P6GBAuuQlmiR8b1ihL11mGEEI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "249066016167-vbseimdp7m4aoki5ulg72vk2ma3v7fke.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
