@@ -2,6 +2,7 @@ package com.gamedialer.app.auth
 
 import android.Manifest
 import android.accounts.Account
+import android.accounts.AccountManager
 import android.content.ContentProviderOperation
 import android.content.ContentResolver
 import android.content.Context
@@ -20,6 +21,40 @@ data class ContactImportResult(
 
 object GoogleContactImporter {
 
+    fun getDeviceGoogleAccounts(context: Context, signedInEmail: String? = null): List<String> {
+        val found = LinkedHashSet<String>()
+        if (!signedInEmail.isNullOrBlank() && signedInEmail.contains("@")) {
+            found.add(signedInEmail.trim())
+        }
+        try {
+            val am = AccountManager.get(context)
+            am.getAccountsByType("com.google").forEach { acct ->
+                if (acct.name.isNotBlank()) found.add(acct.name.trim())
+            }
+        } catch (_: Throwable) {
+        }
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
+            == PackageManager.PERMISSION_GRANTED
+        ) {
+            try {
+                context.contentResolver.query(
+                    ContactsContract.RawContacts.CONTENT_URI,
+                    arrayOf(ContactsContract.RawContacts.ACCOUNT_NAME),
+                    "${ContactsContract.RawContacts.ACCOUNT_TYPE} = ? AND ${ContactsContract.RawContacts.DELETED} = 0",
+                    arrayOf("com.google"),
+                    null
+                )?.use { cursor ->
+                    while (cursor.moveToNext()) {
+                        val name = cursor.getString(0)?.trim()
+                        if (!name.isNullOrBlank()) found.add(name)
+                    }
+                }
+            } catch (_: Throwable) {
+            }
+        }
+        return found.toList()
+    }
+
     fun countGoogleSyncedContacts(context: Context): Int {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
             != PackageManager.PERMISSION_GRANTED
@@ -34,18 +69,26 @@ object GoogleContactImporter {
                 arrayOf("com.google"),
                 null
             )?.use { it.count } ?: 0
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             0
         }
     }
 
-    fun requestGoogleSync(account: Account) {
-        val extras = Bundle().apply {
-            putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true)
-            putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true)
+    fun requestGoogleSync(account: Account): Boolean {
+        return try {
+            val extras = Bundle().apply {
+                putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true)
+                putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true)
+            }
+            try {
+                ContentResolver.setSyncAutomatically(account, ContactsContract.AUTHORITY, true)
+            } catch (_: Throwable) {
+            }
+            ContentResolver.requestSync(account, ContactsContract.AUTHORITY, extras)
+            true
+        } catch (_: Throwable) {
+            false
         }
-        ContentResolver.setSyncAutomatically(account, ContactsContract.AUTHORITY, true)
-        ContentResolver.requestSync(account, ContactsContract.AUTHORITY, extras)
     }
 
     fun importFromUri(
@@ -99,7 +142,7 @@ object GoogleContactImporter {
         }
 
         val msg = when {
-            imported > 0 -> "Imported $imported contacts (${skipped} duplicates skipped)."
+            imported > 0 -> "Imported $imported contacts ($skipped duplicates skipped)."
             skipped > 0 -> "All $skipped contacts are already on your phone."
             else -> "Could not insert contacts from file."
         }
@@ -163,7 +206,6 @@ object GoogleContactImporter {
     }
 
     private fun parseVCard(text: String): List<ContactItem> {
-        // Unfold RFC 2425 / 6350 folded lines
         val unfolded = text.replace("\r\n ", "")
             .replace("\r\n\t", "")
             .replace("\n ", "")
@@ -236,7 +278,6 @@ object GoogleContactImporter {
             }
             for (pIdx in phoneCols) {
                 val rawPhone = cols.getOrNull(pIdx)?.trim().orEmpty()
-                // Google CSV can separate multiple numbers in one cell with " ::: "
                 rawPhone.split(":::").map { it.trim() }.filter { it.isNotBlank() }.forEach { num ->
                     results.add(ContactItem(nameVal.ifBlank { num }, num))
                 }

@@ -2,6 +2,7 @@ package com.gamedialer.app.ui
 
 import android.provider.CallLog
 import android.text.format.DateUtils
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -42,8 +43,12 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
@@ -64,6 +69,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -75,10 +81,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalTextInputService
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,6 +98,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.gamedialer.app.gamemode.AppThemeStyle
 import com.gamedialer.app.gamemode.AutoRecordMode
 import com.gamedialer.app.gamemode.GameModeSettings
 import com.gamedialer.app.gamemode.InstalledAppInfo
@@ -179,6 +192,7 @@ fun CallsAndKeypadTab(
     isGameModeEnabled: Boolean,
     onToggleGameMode: () -> Unit,
     onAppendDigit: (String) -> Unit,
+    onSetNumber: (String) -> Unit,
     onBackspace: () -> Unit,
     onClearNumber: () -> Unit,
     onPlaceCall: (String) -> Unit,
@@ -350,53 +364,15 @@ fun CallsAndKeypadTab(
                 }
             }
 
-            // Header: either typed T9 number OR "Calls"
-            if (number.isNotEmpty() && isKeypadOpen) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Spacer(modifier = Modifier.width(34.dp))
-                    Text(
-                        text = number,
-                        modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.2.sp
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    LiquidGlassActionButton(
-                        onClick = onClearNumber,
-                        modifier = Modifier.size(34.dp),
-                        shape = CircleShape
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Clear number",
-                            tint = Color.White.copy(alpha = 0.85f),
-                            modifier = Modifier
-                                .size(16.dp)
-                                .align(Alignment.Center)
-                        )
-                    }
-                }
-            } else {
-                Text(
-                    text = "Calls",
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
-                )
-            }
+            // Top Header: always keep Calls cleanly at top (typed number lives above keypad)
+            Text(
+                text = "Calls",
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                ),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
+            )
 
             // Main list: T9 matches when typing, else recent calls
             if (number.isNotEmpty() && isKeypadOpen) {
@@ -404,7 +380,7 @@ fun CallsAndKeypadTab(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 390.dp)
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 455.dp)
                 ) {
                     if (t9Matches.isEmpty()) {
                         item {
@@ -711,6 +687,125 @@ fun CallsAndKeypadTab(
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
+
+                    // Dedicated Number Display & Copy/Paste Box directly above Number Pad
+                    val clipboard = LocalClipboardManager.current
+                    val ctx = LocalContext.current
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color.Black.copy(alpha = 0.34f))
+                            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(18.dp))
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        LiquidGlassActionButton(
+                            onClick = {
+                                val raw = clipboard.getText()?.text.orEmpty()
+                                val cleaned = raw.filter {
+                                    it.isDigit() || it == '+' || it == '*' || it == '#' || it == ',' || it == ';'
+                                }
+                                if (cleaned.isNotBlank()) {
+                                    onSetNumber(number + cleaned)
+                                    Toast.makeText(ctx, "Pasted", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    Toast.makeText(ctx, "No phone number in clipboard", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            modifier = Modifier.size(34.dp),
+                            shape = CircleShape
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ContentPaste,
+                                contentDescription = "Paste number",
+                                tint = Color(0xFF7DD3FC),
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .align(Alignment.Center)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        @Suppress("DEPRECATION")
+                        CompositionLocalProvider(LocalTextInputService provides null) {
+                            BasicTextField(
+                                value = number,
+                                onValueChange = { incoming ->
+                                    onSetNumber(
+                                        incoming.filter {
+                                            it.isDigit() || it == '+' || it == '*' || it == '#' || it == ',' || it == ';'
+                                        }
+                                    )
+                                },
+                                singleLine = true,
+                                textStyle = TextStyle(
+                                    color = Color.White,
+                                    fontSize = 23.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.1.sp,
+                                    textAlign = TextAlign.Center
+                                ),
+                                cursorBrush = SolidColor(OneColors.Green),
+                                decorationBox = { innerTextField ->
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (number.isEmpty()) {
+                                            Text(
+                                                text = "Enter or paste number",
+                                                color = OneColors.TextSecondary.copy(alpha = 0.72f),
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                        innerTextField()
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        if (number.isNotEmpty()) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            LiquidGlassActionButton(
+                                onClick = {
+                                    clipboard.setText(AnnotatedString(number))
+                                    Toast.makeText(ctx, "Number copied", Toast.LENGTH_SHORT).show()
+                                },
+                                modifier = Modifier.size(34.dp),
+                                shape = CircleShape
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.ContentCopy,
+                                    contentDescription = "Copy number",
+                                    tint = OneColors.Green,
+                                    modifier = Modifier
+                                        .size(15.dp)
+                                        .align(Alignment.Center)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            LiquidGlassActionButton(
+                                onClick = onClearNumber,
+                                modifier = Modifier.size(34.dp),
+                                shape = CircleShape
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "Clear number",
+                                    tint = Color.White.copy(alpha = 0.85f),
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .align(Alignment.Center)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         DIAL_ROWS.forEach { row ->
@@ -1279,7 +1374,7 @@ fun RecordingsTab(
                         subtitle = if (hasCaptureAudioOutput) {
                             "Granted — direct internal 2-way recording active like Google Dialer"
                         } else {
-                            "Flash Download/GameDialer-v2.2-KernelSU.zip in KernelSU & reboot"
+                            "Flash Download/GameDialer-v2.3-KernelSU.zip in KernelSU & reboot"
                         },
                         granted = hasCaptureAudioOutput,
                         actionLabel = "Path",
@@ -1501,6 +1596,7 @@ fun GameModeAndPermissionsTab(
     onToggleAlwaysBanner: (Boolean) -> Unit,
     onToggleAutoDetect: (Boolean) -> Unit,
     onToggleAutoSpeaker: (Boolean) -> Unit,
+    onSelectThemeStyle: (AppThemeStyle) -> Unit,
     onSelectAutoRecordMode: (AutoRecordMode) -> Unit,
     onPlayOrStopRecording: (RecordedCallFile) -> Unit,
     onDeleteRecording: (RecordedCallFile) -> Unit,
@@ -1519,7 +1615,7 @@ fun GameModeAndPermissionsTab(
 
     if (showAboutDialog) {
         AboutCreatorDialog(
-            versionName = "2.2",
+            versionName = "2.3",
             onDismiss = { showAboutDialog = false }
         )
     }
@@ -1626,6 +1722,83 @@ fun GameModeAndPermissionsTab(
                             ),
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                         )
+                    }
+                }
+            }
+        }
+
+        // Theme Picker Card
+        item {
+            LiquidGlassCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(OneColors.Green.copy(alpha = 0.18f))
+                                .border(1.dp, OneColors.Green.copy(alpha = 0.5f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Palette,
+                                contentDescription = null,
+                                tint = OneColors.Green,
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "App Theme",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                            Text(
+                                text = "Current: ${settings.themeStyle.label}",
+                                style = MaterialTheme.typography.bodySmall.copy(color = OneColors.TextSecondary)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        AppThemeStyle.entries.forEach { theme ->
+                            val selected = settings.themeStyle == theme
+                            val swatch = when (theme) {
+                                AppThemeStyle.OBSIDIAN -> Color(0xFF00D65B)
+                                AppThemeStyle.EMERALD -> Color(0xFF10B981)
+                                AppThemeStyle.OCEAN -> Color(0xFF0EA5E9)
+                                AppThemeStyle.VIOLET -> Color(0xFFA855F7)
+                                AppThemeStyle.CRIMSON -> Color(0xFFF43F5E)
+                            }
+                            LiquidGlassActionButton(
+                                onClick = { onSelectThemeStyle(theme) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(38.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                containerBrush = Brush.verticalGradient(
+                                    if (selected) listOf(swatch, swatch.copy(alpha = 0.72f))
+                                    else listOf(OneColors.ButtonFillTop, OneColors.ButtonFillBottom)
+                                )
+                            ) {
+                                Text(
+                                    text = theme.label,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        color = Color.White,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = 10.sp
+                                    ),
+                                    maxLines = 1,
+                                    modifier = Modifier.align(Alignment.Center)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -1968,7 +2141,7 @@ fun GameModeAndPermissionsTab(
                         subtitle = if (permissionStatus.hasCaptureAudioOutput) {
                             "CAPTURE_AUDIO_OUTPUT granted — internal 2-way recording active"
                         } else {
-                            "Flash Download/GameDialer-v2.2-KernelSU.zip in KernelSU & reboot"
+                            "Flash Download/GameDialer-v2.3-KernelSU.zip in KernelSU & reboot"
                         },
                         granted = permissionStatus.hasCaptureAudioOutput,
                         actionLabel = "App Info",
@@ -2168,7 +2341,7 @@ fun GameModeAndPermissionsTab(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "About GameDialer v2.2",
+                            text = "About GameDialer v2.3",
                             style = MaterialTheme.typography.titleSmall.copy(
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold

@@ -27,6 +27,14 @@ enum class RecordAudioSource(val label: String, val androidSource: Int) {
     VOICE_COMMUNICATION("Voice Comm (VoIP)", MediaRecorder.AudioSource.VOICE_COMMUNICATION)
 }
 
+enum class AppThemeStyle(val label: String) {
+    OBSIDIAN("Obsidian"),
+    EMERALD("Emerald"),
+    OCEAN("Ocean"),
+    VIOLET("Violet"),
+    CRIMSON("Crimson")
+}
+
 data class GameModeSettings(
     val isGameModeEnabled: Boolean = true,
     val alwaysBannerMode: Boolean = false,
@@ -35,6 +43,7 @@ data class GameModeSettings(
     val autoRecordMode: AutoRecordMode = AutoRecordMode.OFF,
     val recordAudioSource: RecordAudioSource = RecordAudioSource.VOICE_CALL,
     val autoSpeakerWhenRecording: Boolean = false,
+    val themeStyle: AppThemeStyle = AppThemeStyle.OBSIDIAN,
     val selectedGamePackages: Set<String> = emptySet()
 )
 
@@ -53,6 +62,7 @@ object GameModePrefs {
     private const val KEY_AUTO_RECORD = "auto_record_mode"
     private const val KEY_RECORD_SOURCE = "record_audio_source_v2"
     private const val KEY_AUTO_SPEAKER_REC = "auto_speaker_when_recording"
+    private const val KEY_THEME_STYLE = "app_theme_style"
     private const val KEY_SELECTED_GAMES = "selected_game_packages"
     private const val KEY_AUTH_WELCOME_SEEN = "auth_welcome_seen"
 
@@ -67,6 +77,10 @@ object GameModePrefs {
             ?: RecordAudioSource.VOICE_CALL.name
         val recSource = runCatching { RecordAudioSource.valueOf(srcStr) }
             .getOrDefault(RecordAudioSource.VOICE_CALL)
+        val themeStr = prefs.getString(KEY_THEME_STYLE, AppThemeStyle.OBSIDIAN.name)
+            ?: AppThemeStyle.OBSIDIAN.name
+        val themeStyle = runCatching { AppThemeStyle.valueOf(themeStr) }
+            .getOrDefault(AppThemeStyle.OBSIDIAN)
 
         _settings.value = GameModeSettings(
             isGameModeEnabled = prefs.getBoolean(KEY_GAME_MODE, true),
@@ -76,6 +90,7 @@ object GameModePrefs {
             autoRecordMode = recMode,
             recordAudioSource = recSource,
             autoSpeakerWhenRecording = prefs.getBoolean(KEY_AUTO_SPEAKER_REC, false),
+            themeStyle = themeStyle,
             selectedGamePackages = prefs.getStringSet(KEY_SELECTED_GAMES, emptySet())?.toSet() ?: emptySet()
         )
     }
@@ -120,6 +135,12 @@ object GameModePrefs {
         update(context) { it.copy(autoSpeakerWhenRecording = enabled) }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_AUTO_SPEAKER_REC, enabled).apply()
+    }
+
+    fun setThemeStyle(context: Context, style: AppThemeStyle) {
+        update(context) { it.copy(themeStyle = style) }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_THEME_STYLE, style.name).apply()
     }
 
     fun hasSeenAuthWelcome(context: Context): Boolean {

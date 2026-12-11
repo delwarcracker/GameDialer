@@ -2,8 +2,6 @@ package com.gamedialer.app
 
 import android.Manifest
 import android.accounts.Account
-import android.accounts.AccountManager
-import android.app.Activity
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -89,6 +87,7 @@ import com.gamedialer.app.ui.CallsAndKeypadTab
 import com.gamedialer.app.ui.ContactItem
 import com.gamedialer.app.ui.ContactsTab
 import com.gamedialer.app.ui.GameModeAndPermissionsTab
+import com.gamedialer.app.ui.GoogleAccountSyncDialog
 import com.gamedialer.app.ui.LiquidGlassActionButton
 import com.gamedialer.app.ui.LiquidGlassBackdrop
 import com.gamedialer.app.ui.LiquidGlassCard
@@ -119,6 +118,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
         )
         GameModePrefs.init(this)
+        OneColors.applyTheme(GameModePrefs.settings.value.themeStyle)
         previewController = BannerPreviewController(this)
         val authManager = FirebaseAuthManager(this)
 
@@ -139,8 +139,13 @@ class MainActivity : ComponentActivity() {
                 var authError by remember { mutableStateOf<String?>(null) }
                 var authStatus by remember { mutableStateOf<String?>(null) }
                 var googleSyncedCount by remember { mutableIntStateOf(0) }
+                var showGoogleSyncDialog by remember { mutableStateOf(false) }
+                var deviceGoogleAccounts by remember { mutableStateOf<List<String>>(emptyList()) }
 
                 val settings by GameModePrefs.settings.collectAsState()
+                LaunchedEffect(settings.themeStyle) {
+                    OneColors.applyTheme(settings.themeStyle)
+                }
                 val callState by CallStateStore.callState.collectAsState()
                 var selectedTab by remember { mutableIntStateOf(0) }
                 var isKeypadOpen by remember { mutableStateOf(true) }
@@ -308,24 +313,6 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                val googleAccountLauncher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.StartActivityForResult()
-                ) { res ->
-                    if (res.resultCode == Activity.RESULT_OK) {
-                        val acctName = res.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
-                        if (!acctName.isNullOrBlank()) {
-                            GoogleContactImporter.requestGoogleSync(Account(acctName, "com.google"))
-                            authStatus = "Syncing Google contacts for $acctName..."
-                            uiScope.launch {
-                                delay(1800L)
-                                val updated = checkPermissionsStatus()
-                                reloadDeviceData(updated)
-                                authStatus = "Google contacts synced for $acctName!"
-                            }
-                        }
-                    }
-                }
-
                 val importFileLauncher = rememberLauncherForActivityResult(
                     ActivityResultContracts.OpenDocument()
                 ) { uri ->
@@ -395,19 +382,15 @@ class MainActivity : ComponentActivity() {
                         requestRuntimePermissions()
                         Toast.makeText(this, "Please allow Contacts permission first", Toast.LENGTH_SHORT).show()
                     } else {
-                        try {
-                            val chooser = AccountManager.newChooseAccountIntent(
-                                null,
-                                null,
-                                arrayOf("com.google"),
-                                null,
-                                null,
-                                null,
-                                null
-                            )
-                            googleAccountLauncher.launch(chooser)
-                        } catch (_: Exception) {
-                            Toast.makeText(this, "No Google account picker available", Toast.LENGTH_SHORT).show()
+                        uiScope.launch {
+                            val accounts = withContext(Dispatchers.IO) {
+                                GoogleContactImporter.getDeviceGoogleAccounts(
+                                    this@MainActivity,
+                                    currentUser?.email
+                                )
+                            }
+                            deviceGoogleAccounts = accounts
+                            showGoogleSyncDialog = true
                         }
                     }
                 }
@@ -421,10 +404,52 @@ class MainActivity : ComponentActivity() {
                         requestRuntimePermissions()
                         Toast.makeText(this, "Allow Contacts permission then select your .vcf or .csv file", Toast.LENGTH_LONG).show()
                     } else {
-                        importFileLauncher.launch(
-                            arrayOf("text/x-vcard", "text/vcard", "text/csv", "text/comma-separated-values", "*/*")
-                        )
+                        try {
+                            importFileLauncher.launch(
+                                arrayOf("text/x-vcard", "text/vcard", "text/csv", "text/comma-separated-values", "*/*")
+                            )
+                        } catch (_: Throwable) {
+                            Toast.makeText(this, "No file picker available", Toast.LENGTH_SHORT).show()
+                        }
                     }
+                }
+
+                if (showGoogleSyncDialog) {
+                    GoogleAccountSyncDialog(
+                        accounts = deviceGoogleAccounts,
+                        onSyncAccount = { acctName ->
+                            showGoogleSyncDialog = false
+                            uiScope.launch {
+                                authLoading = true
+                                val requested = withContext(Dispatchers.IO) {
+                                    GoogleContactImporter.requestGoogleSync(Account(acctName, "com.google"))
+                                }
+                                authStatus = if (requested) {
+                                    "Syncing Google contacts for $acctName..."
+                                } else {
+                                    "Refreshing contacts from device for $acctName..."
+                                }
+                                delay(1600L)
+                                reloadDeviceData(checkPermissionsStatus())
+                                authStatus = "Contacts refreshed for $acctName!"
+                                authLoading = false
+                                Toast.makeText(this@MainActivity, "Contacts synced for $acctName", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onOpenSyncSettings = {
+                            showGoogleSyncDialog = false
+                            runCatching {
+                                startActivity(Intent(Settings.ACTION_SYNC_SETTINGS))
+                            }.onFailure {
+                                Toast.makeText(this@MainActivity, "Unable to open Sync Settings", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onImportFile = {
+                            showGoogleSyncDialog = false
+                            triggerImportFile()
+                        },
+                        onDismiss = { showGoogleSyncDialog = false }
+                    )
                 }
 
                 if (showAuthScreen) {
@@ -523,6 +548,7 @@ class MainActivity : ComponentActivity() {
                                     GameModePrefs.setGameModeEnabled(this@MainActivity, !settings.isGameModeEnabled)
                                 },
                                 onAppendDigit = { dialNumber += it },
+                                onSetNumber = { dialNumber = it },
                                 onBackspace = { if (dialNumber.isNotEmpty()) dialNumber = dialNumber.dropLast(1) },
                                 onClearNumber = { dialNumber = "" },
                                 onPlaceCall = placeCall,
@@ -584,7 +610,7 @@ class MainActivity : ComponentActivity() {
                                 onShowKernelSuInfo = {
                                     Toast.makeText(
                                         this@MainActivity,
-                                        "Flash /Download/GameDialer-v2.2-KernelSU.zip in KernelSU -> Modules, then reboot",
+                                        "Flash /Download/GameDialer-v2.3-KernelSU.zip in KernelSU -> Modules, then reboot",
                                         Toast.LENGTH_LONG
                                     ).show()
                                 },
@@ -648,6 +674,10 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 onToggleAutoSpeaker = { GameModePrefs.setAutoSpeakerOnAnswer(this@MainActivity, it) },
+                                onSelectThemeStyle = { style ->
+                                    GameModePrefs.setThemeStyle(this@MainActivity, style)
+                                    OneColors.applyTheme(style)
+                                },
                                 onSelectAutoRecordMode = { mode ->
                                     GameModePrefs.setAutoRecordMode(this@MainActivity, mode)
                                     if (mode != AutoRecordMode.OFF && !permissionStatus.hasMicrophonePermission) {

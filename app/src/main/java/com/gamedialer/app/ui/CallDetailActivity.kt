@@ -94,6 +94,8 @@ class CallDetailActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.gamedialer.app.gamemode.GameModePrefs.init(this)
+        OneColors.applyTheme(com.gamedialer.app.gamemode.GameModePrefs.settings.value.themeStyle)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)

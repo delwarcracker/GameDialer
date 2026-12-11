@@ -711,6 +711,97 @@ fun AboutCreatorDialog(
 }
 
 @Composable
+fun GoogleAccountSyncDialog(
+    accounts: List<String>,
+    onSyncAccount: (String) -> Unit,
+    onOpenSyncSettings: () -> Unit,
+    onImportFile: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF17171C),
+        titleContentColor = Color.White,
+        textContentColor = Color(0xFFCBD5E1),
+        title = {
+            Text("Sync Google Contacts", fontWeight = FontWeight.Bold)
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (accounts.isEmpty()) {
+                    Text(
+                        text = "No Google accounts visible to the app yet. You can open Android Sync Settings or import a .vcf / .csv export from Google Contacts.",
+                        style = MaterialTheme.typography.bodySmall.copy(color = OneColors.TextSecondary)
+                    )
+                } else {
+                    Text(
+                        text = "Tap a Google account to sync its contacts into GameDialer:",
+                        style = MaterialTheme.typography.bodySmall.copy(color = OneColors.TextSecondary)
+                    )
+                    accounts.forEach { email ->
+                        LiquidGlassActionButton(
+                            onClick = { onSyncAccount(email) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(44.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            containerBrush = Brush.verticalGradient(
+                                listOf(OneColors.Green, OneColors.GreenDark)
+                            )
+                        ) {
+                            Text(
+                                text = email,
+                                color = Color.White,
+                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        }
+                    }
+                }
+
+                LiquidGlassActionButton(
+                    onClick = onImportFile,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(42.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = "Import Google .vcf / .csv File",
+                        color = Color(0xFF7DD3FC),
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+
+                LiquidGlassActionButton(
+                    onClick = onOpenSyncSettings,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(40.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = "Open Device Sync Settings",
+                        color = OneColors.TextSecondary,
+                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close", color = OneColors.Green, fontWeight = FontWeight.Bold)
+            }
+        }
+    )
+}
+
+@Composable
 private fun authFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Color.White,
     unfocusedTextColor = Color.White,
