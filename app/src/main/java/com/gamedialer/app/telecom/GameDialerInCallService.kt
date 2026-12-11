@@ -39,25 +39,27 @@ class GameDialerInCallService : InCallService(), CallController {
 
     private val callCallback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
-            if (state == Call.STATE_ACTIVE && !connectTimes.containsKey(call)) {
-                connectTimes[call] = System.currentTimeMillis()
+            runCatching {
+                if (state == Call.STATE_ACTIVE && !connectTimes.containsKey(call)) {
+                    connectTimes[call] = System.currentTimeMillis()
+                }
+                if (!hasRingingCall()) {
+                    ringerManager.stopRinging()
+                }
+                if (state == Call.STATE_ACTIVE && pendingAutoSpeaker) {
+                    pendingAutoSpeaker = false
+                    setSpeakerEnabled(true)
+                }
+                if (state == Call.STATE_ACTIVE && !autoRecordCheckedForCall) {
+                    autoRecordCheckedForCall = true
+                    maybeStartAutoRecording(call)
+                }
+                pushState()
             }
-            if (!hasRingingCall()) {
-                ringerManager.stopRinging()
-            }
-            if (state == Call.STATE_ACTIVE && pendingAutoSpeaker) {
-                pendingAutoSpeaker = false
-                setSpeakerEnabled(true)
-            }
-            if (state == Call.STATE_ACTIVE && !autoRecordCheckedForCall) {
-                autoRecordCheckedForCall = true
-                maybeStartAutoRecording(call)
-            }
-            pushState()
         }
 
         override fun onDetailsChanged(call: Call, details: Call.Details) {
-            pushState()
+            runCatching { pushState() }
         }
     }
 
@@ -107,7 +109,9 @@ class GameDialerInCallService : InCallService(), CallController {
                 runCatching { ringerManager.stopRinging() }
             }
 
-            startCallForeground(uiState, includeMicrophone = false)
+            // Do not call startForeground() on incoming/ringing calls: Telecom keeps
+            // InCallService bound, and avoiding unnecessary FGS on non-rooted Android 14/15
+            // prevents RemoteServiceException / Background FGS crashes on Funtouch OS / OEMs.
             updateProximitySensorLock()
 
             if (currentBannerOnlyMode) {
@@ -150,25 +154,29 @@ class GameDialerInCallService : InCallService(), CallController {
     @Deprecated("Deprecated in Java")
     override fun onCallAudioStateChanged(audioState: CallAudioState) {
         super.onCallAudioStateChanged(audioState)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val speakerOn = audioState.route == CallAudioState.ROUTE_SPEAKER
-            isExternalAudioRoute = audioState.route == CallAudioState.ROUTE_BLUETOOTH ||
-                audioState.route == CallAudioState.ROUTE_WIRED_HEADSET
-            CallStateStore.updateAudio(audioState.isMuted, speakerOn)
-            updateProximitySensorLock()
-            refreshOutputs()
+        runCatching {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val speakerOn = audioState.route == CallAudioState.ROUTE_SPEAKER
+                isExternalAudioRoute = audioState.route == CallAudioState.ROUTE_BLUETOOTH ||
+                    audioState.route == CallAudioState.ROUTE_WIRED_HEADSET
+                CallStateStore.updateAudio(audioState.isMuted, speakerOn)
+                updateProximitySensorLock()
+                refreshOutputs()
+            }
         }
     }
 
     override fun onCallEndpointChanged(callEndpoint: CallEndpoint) {
         super.onCallEndpointChanged(callEndpoint)
-        val speakerOn = callEndpoint.endpointType == CallEndpoint.TYPE_SPEAKER
-        isExternalAudioRoute = callEndpoint.endpointType == CallEndpoint.TYPE_BLUETOOTH ||
-            callEndpoint.endpointType == CallEndpoint.TYPE_WIRED_HEADSET
-        val muted = CallStateStore.callState.value?.isMuted ?: false
-        CallStateStore.updateAudio(muted, speakerOn)
-        updateProximitySensorLock()
-        refreshOutputs()
+        runCatching {
+            val speakerOn = callEndpoint.endpointType == CallEndpoint.TYPE_SPEAKER
+            isExternalAudioRoute = callEndpoint.endpointType == CallEndpoint.TYPE_BLUETOOTH ||
+                callEndpoint.endpointType == CallEndpoint.TYPE_WIRED_HEADSET
+            val muted = CallStateStore.callState.value?.isMuted ?: false
+            CallStateStore.updateAudio(muted, speakerOn)
+            updateProximitySensorLock()
+            refreshOutputs()
+        }
     }
 
     override fun onAvailableCallEndpointsChanged(availableEndpoints: List<CallEndpoint>) {
@@ -178,9 +186,11 @@ class GameDialerInCallService : InCallService(), CallController {
 
     override fun onMuteStateChanged(isMuted: Boolean) {
         super.onMuteStateChanged(isMuted)
-        val speakerOn = CallStateStore.callState.value?.isSpeakerOn ?: false
-        CallStateStore.updateAudio(isMuted, speakerOn)
-        refreshOutputs()
+        runCatching {
+            val speakerOn = CallStateStore.callState.value?.isSpeakerOn ?: false
+            CallStateStore.updateAudio(isMuted, speakerOn)
+            refreshOutputs()
+        }
     }
 
     override fun answerCall() {

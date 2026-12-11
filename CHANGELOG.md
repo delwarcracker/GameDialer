@@ -1,5 +1,11 @@
 # GameDialer Changelog
 
+## v2.6 (Build 17)
+- **Non-Root APK (`GameDialer-v2.6-release.apk`) vs Root ZIP (`GameDialer-v2.6-KernelSU.zip`):** Clear labels in Update Pop-up, About dialog, and Setup screen (`APK (Non-Root)` vs `Root (.zip)` for KernelSU/Magisk).
+- **iQOO / Vivo Funtouch OS & Non-Root Incoming Call Crash Fix:** Removed unnecessary `startForeground()` from `InCallService.onCallAdded()` (preventing async `RemoteServiceException` / `BadForegroundServiceNotificationException` crashes on Android 14/15).
+- **Official `NotificationCompat.CallStyle` + Bitmap `RemoteViews`:** Uses native `CallStyle.forIncomingCall` when Game Mode is OFF and rasterizes all notification icons to Bitmaps (no XML VectorDrawable inflation crashes in SystemUI).
+- **Full-Screen Intent & OEM Setup Helpers:** Added Android 14+ `USE_FULL_SCREEN_INTENT` check/shortcut and Vivo/iQOO `Autostart & Background Pop-up` settings helper in Setup.
+
 ## v2.5 (Build 16)
 - **Non-Rooted Incoming Call Crash Fix:** Fixed `InCallService` background `FOREGROUND_SERVICE_TYPE_MICROPHONE` crash and `RemoteViews` `setBackgroundResource` notification exception on Android 13/14/15 non-rooted devices.
 - **Always-Visible Incoming Call UI:** Added `IMPORTANCE_HIGH` (silent) incoming call channel + `fullScreenIntent` (when Game Mode is OFF) + Heads-Up Banner fallback (when Overlay permission is missing in Game Mode) + `ActivityOptions` background launch support.

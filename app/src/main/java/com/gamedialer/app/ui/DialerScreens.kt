@@ -131,7 +131,8 @@ data class PermissionStatus(
     val hasMicrophonePermission: Boolean,
     val hasCaptureAudioOutput: Boolean,
     val hasAccessibilityHelper: Boolean,
-    val hasUsageStats: Boolean
+    val hasUsageStats: Boolean,
+    val hasFullScreenIntent: Boolean = true
 )
 
 private data class DialKey(val digit: String, val letters: String)
@@ -1370,11 +1371,11 @@ fun RecordingsTab(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     PermissionRow(
-                        title = "KernelSU Priv-App (2-way VOICE_CALL)",
+                        title = "Root Only (KernelSU / Magisk .zip)",
                         subtitle = if (hasCaptureAudioOutput) {
                             "Granted — direct internal 2-way recording active like Google Dialer"
                         } else {
-                            "Flash Download/GameDialer-v2.5-KernelSU.zip in KernelSU & reboot"
+                            "Rooted devices only: flash Download/GameDialer-v2.6-KernelSU.zip"
                         },
                         granted = hasCaptureAudioOutput,
                         actionLabel = "Path",
@@ -1609,13 +1610,15 @@ fun GameModeAndPermissionsTab(
     onRequestMicPermission: () -> Unit,
     onRequestUsageStats: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
+    onRequestFullScreenIntent: () -> Unit,
+    onOpenOemBackgroundSettings: () -> Unit,
     onOpenAppInfo: () -> Unit
 ) {
     var showAboutDialog by remember { mutableStateOf(false) }
 
     if (showAboutDialog) {
         AboutCreatorDialog(
-            versionName = "2.5",
+            versionName = "2.6",
             onDismiss = { showAboutDialog = false }
         )
     }
@@ -2137,19 +2140,59 @@ fun GameModeAndPermissionsTab(
                     )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.08f))
                     PermissionRow(
-                        title = "KernelSU Priv-App (2-way recording)",
+                        title = "Full-screen incoming calls",
+                        subtitle = "Required on Android 14/15 so incoming calls wake the screen",
+                        granted = permissionStatus.hasFullScreenIntent,
+                        actionLabel = "Allow",
+                        onAction = onRequestFullScreenIntent
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.08f))
+                    PermissionRow(
+                        title = "Root Only (KernelSU / Magisk .zip)",
                         subtitle = if (permissionStatus.hasCaptureAudioOutput) {
                             "CAPTURE_AUDIO_OUTPUT granted — internal 2-way recording active"
                         } else {
-                            "Flash Download/GameDialer-v2.5-KernelSU.zip in KernelSU & reboot"
+                            "Rooted devices only: flash Download/GameDialer-v2.6-KernelSU.zip"
                         },
                         granted = permissionStatus.hasCaptureAudioOutput,
                         actionLabel = "App Info",
                         onAction = onOpenAppInfo
                     )
 
+                    Spacer(modifier = Modifier.height(14.dp))
+                    LiquidGlassActionButton(
+                        onClick = onOpenOemBackgroundSettings,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.LockOpen,
+                                contentDescription = null,
+                                tint = Color(0xFF7DD3FC),
+                                modifier = Modifier.size(17.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Vivo/iQOO/OEM Call Fix (Autostart & Background Pop-up)",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = Color(0xFFE0F2FE),
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
                     if (!permissionStatus.isDefaultDialer || !permissionStatus.hasOverlayPermission) {
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         LiquidGlassActionButton(
                             onClick = onOpenAppInfo,
                             modifier = Modifier
@@ -2341,7 +2384,7 @@ fun GameModeAndPermissionsTab(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "About GameDialer v2.5",
+                            text = "About GameDialer v2.6",
                             style = MaterialTheme.typography.titleSmall.copy(
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold

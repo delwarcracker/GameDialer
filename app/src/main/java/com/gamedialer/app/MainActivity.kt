@@ -322,6 +322,52 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
+                val requestFullScreenIntent: () -> Unit = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        runCatching {
+                            startActivity(
+                                Intent(
+                                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                                    Uri.parse("package:$packageName")
+                                )
+                            )
+                        }.onFailure { openAppInfo() }
+                    } else {
+                        openAppInfo()
+                    }
+                }
+
+                val openOemBackgroundSettings: () -> Unit = {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Enable Display in background, Lock screen display, Autostart & Unrestricted battery",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    val mfg = Build.MANUFACTURER.lowercase()
+                    val openedVivo = if (mfg.contains("vivo") || mfg.contains("iqoo")) {
+                        runCatching {
+                            startActivity(
+                                Intent().apply {
+                                    setClassName("com.iqoo.secure", "com.iqoo.secure.safeguard.SoftPermissionDetailActivity")
+                                    putExtra("packagename", packageName)
+                                    putExtra("package_name", packageName)
+                                }
+                            )
+                        }.isSuccess || runCatching {
+                            startActivity(
+                                Intent().apply {
+                                    setClassName("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity")
+                                }
+                            )
+                        }.isSuccess
+                    } else {
+                        false
+                    }
+                    if (!openedVivo) {
+                        openAppInfo()
+                    }
+                }
+
                 val importFileLauncher = rememberLauncherForActivityResult(
                     ActivityResultContracts.OpenDocument()
                 ) { uri ->
@@ -629,7 +675,7 @@ class MainActivity : ComponentActivity() {
                                 onShowKernelSuInfo = {
                                     Toast.makeText(
                                         this@MainActivity,
-                                        "Flash /Download/GameDialer-v2.5-KernelSU.zip in KernelSU -> Modules, then reboot",
+                                        "Rooted only: flash /Download/GameDialer-v2.6-KernelSU.zip in KernelSU/Magisk & reboot",
                                         Toast.LENGTH_LONG
                                     ).show()
                                 },
@@ -729,6 +775,8 @@ class MainActivity : ComponentActivity() {
                                 onOpenAccessibilitySettings = {
                                     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                                 },
+                                onRequestFullScreenIntent = requestFullScreenIntent,
+                                onOpenOemBackgroundSettings = openOemBackgroundSettings,
                                 onOpenAppInfo = openAppInfo
                             )
                         }
@@ -852,7 +900,27 @@ class MainActivity : ComponentActivity() {
         val hasCapture = CallRecorderManager.hasCaptureAudioOutput(this)
         val hasAcc = CallRecorderAccessibilityService.isEnabled(this)
         val hasUsage = GameModePrefs.hasUsageStatsPermission(this)
-        return PermissionStatus(isDefault, hasOverlay, hasPhone, hasContacts, hasNotif, hasBt, hasMic, hasCapture, hasAcc, hasUsage)
+        val hasFullScreenIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            runCatching {
+                val nm = getSystemService(android.app.NotificationManager::class.java)
+                nm?.canUseFullScreenIntent() ?: true
+            }.getOrDefault(true)
+        } else {
+            true
+        }
+        return PermissionStatus(
+            isDefaultDialer = isDefault,
+            hasOverlayPermission = hasOverlay,
+            hasPhonePermissions = hasPhone,
+            hasContactsPermission = hasContacts,
+            hasNotificationPermission = hasNotif,
+            hasBluetoothPermission = hasBt,
+            hasMicrophonePermission = hasMic,
+            hasCaptureAudioOutput = hasCapture,
+            hasAccessibilityHelper = hasAcc,
+            hasUsageStats = hasUsage,
+            hasFullScreenIntent = hasFullScreenIntent
+        )
     }
 
     private fun loadRecentCalls(savedContacts: List<ContactItem>): List<RecentCallItem> {

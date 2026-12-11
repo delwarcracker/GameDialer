@@ -606,6 +606,11 @@ private fun DirectUpdateDownloadControls(
             )
         }
 
+        Text(
+            text = "Non-Root: Install APK  •  Root (KernelSU/Magisk): Flash .zip",
+            style = MaterialTheme.typography.labelSmall.copy(color = OneColors.TextSecondary)
+        )
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -615,17 +620,18 @@ private fun DirectUpdateDownloadControls(
                 enabled = !isDownloading,
                 modifier = Modifier
                     .weight(1f)
-                    .height(40.dp),
+                    .height(42.dp),
                 shape = RoundedCornerShape(12.dp),
                 containerBrush = Brush.verticalGradient(
                     listOf(OneColors.Green, OneColors.GreenDark)
                 )
             ) {
                 Text(
-                    text = if (updateResult?.isUpdateAvailable == true) "Update APK" else "Download APK",
+                    text = if (updateResult?.isUpdateAvailable == true) "Update APK" else "APK (Non-Root)",
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
@@ -634,14 +640,15 @@ private fun DirectUpdateDownloadControls(
                 enabled = !isDownloading,
                 modifier = Modifier
                     .weight(1f)
-                    .height(40.dp),
+                    .height(42.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = "KernelSU (.zip)",
+                    text = "Root (.zip)",
                     color = Color(0xFF7DD3FC),
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
@@ -681,7 +688,7 @@ fun UpdateAvailableDialog(
                     )
                 }
                 Text(
-                    text = "Files download directly into your phone's Download folder.",
+                    text = "Downloads save straight to your phone's Download folder. Use APK for Non-Root devices, or Root (.zip) for KernelSU/Magisk.",
                     style = MaterialTheme.typography.bodySmall.copy(color = Color(0xFF86EFAC))
                 )
                 DirectUpdateDownloadControls(

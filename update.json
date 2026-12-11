@@ -1,8 +1,8 @@
 {
-  "versionCode": 16,
-  "versionName": "2.5",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.5/GameDialer-v2.5-release.apk",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.5/GameDialer-v2.5-KernelSU.zip",
+  "versionCode": 17,
+  "versionName": "2.6",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.6/GameDialer-v2.6-release.apk",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.6/GameDialer-v2.6-KernelSU.zip",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "Fixes non-rooted Android 14/15 incoming call crash & missing caller screen/banner (ForegroundService type fix, safe RemoteViews, fullScreenIntent & Heads-Up fallback)."
+  "notes": "iQOO / Vivo / Non-Root Fix: removed incoming startForeground() crash, added official CallStyle + rasterized Bitmap RemoteViews, Full-Screen Intent & OEM settings helper, and clear APK (Non-Root) vs Root (.zip) labels."
 }

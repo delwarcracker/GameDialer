@@ -48,7 +48,7 @@ object AppUpdateChecker {
                 context.packageManager.getPackageInfo(context.packageName, 0)
             }
         }.getOrNull()
-        val name = pkgInfo?.versionName ?: "2.5"
+        val name = pkgInfo?.versionName ?: "2.6"
         val code = if (pkgInfo == null) 15
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pkgInfo.longVersionCode.toInt()
         else @Suppress("DEPRECATION") pkgInfo.versionCode
