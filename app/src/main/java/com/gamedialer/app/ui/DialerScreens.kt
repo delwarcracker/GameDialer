@@ -1374,7 +1374,7 @@ fun RecordingsTab(
                         subtitle = if (hasCaptureAudioOutput) {
                             "Granted — direct internal 2-way recording active like Google Dialer"
                         } else {
-                            "Flash Download/GameDialer-v2.3-KernelSU.zip in KernelSU & reboot"
+                            "Flash Download/GameDialer-v2.4-KernelSU.zip in KernelSU & reboot"
                         },
                         granted = hasCaptureAudioOutput,
                         actionLabel = "Path",
@@ -1615,7 +1615,7 @@ fun GameModeAndPermissionsTab(
 
     if (showAboutDialog) {
         AboutCreatorDialog(
-            versionName = "2.3",
+            versionName = "2.4",
             onDismiss = { showAboutDialog = false }
         )
     }
@@ -2141,7 +2141,7 @@ fun GameModeAndPermissionsTab(
                         subtitle = if (permissionStatus.hasCaptureAudioOutput) {
                             "CAPTURE_AUDIO_OUTPUT granted — internal 2-way recording active"
                         } else {
-                            "Flash Download/GameDialer-v2.3-KernelSU.zip in KernelSU & reboot"
+                            "Flash Download/GameDialer-v2.4-KernelSU.zip in KernelSU & reboot"
                         },
                         granted = permissionStatus.hasCaptureAudioOutput,
                         actionLabel = "App Info",
@@ -2341,7 +2341,7 @@ fun GameModeAndPermissionsTab(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "About GameDialer v2.3",
+                            text = "About GameDialer v2.4",
                             style = MaterialTheme.typography.titleSmall.copy(
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold

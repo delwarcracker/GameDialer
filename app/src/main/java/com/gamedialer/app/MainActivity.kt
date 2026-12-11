@@ -73,6 +73,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.gamedialer.app.auth.DialerAuthResult
 import com.gamedialer.app.auth.FirebaseAuthManager
 import com.gamedialer.app.auth.GoogleContactImporter
+import com.gamedialer.app.gamemode.AppUpdateCheckResult
+import com.gamedialer.app.gamemode.AppUpdateChecker
 import com.gamedialer.app.gamemode.AutoRecordMode
 import com.gamedialer.app.gamemode.GameModePrefs
 import com.gamedialer.app.gamemode.InstalledAppInfo
@@ -95,6 +97,7 @@ import com.gamedialer.app.ui.OneColors
 import com.gamedialer.app.ui.PermissionStatus
 import com.gamedialer.app.ui.RecentCallItem
 import com.gamedialer.app.ui.RecordingsTab
+import com.gamedialer.app.ui.UpdateAvailableDialog
 import androidx.compose.ui.graphics.Brush
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
@@ -141,6 +144,7 @@ class MainActivity : ComponentActivity() {
                 var googleSyncedCount by remember { mutableIntStateOf(0) }
                 var showGoogleSyncDialog by remember { mutableStateOf(false) }
                 var deviceGoogleAccounts by remember { mutableStateOf<List<String>>(emptyList()) }
+                var availableUpdateDialog by remember { mutableStateOf<AppUpdateCheckResult?>(null) }
 
                 val settings by GameModePrefs.settings.collectAsState()
                 LaunchedEffect(settings.themeStyle) {
@@ -264,6 +268,11 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(Unit) {
                     installedApps = GameModePrefs.getInstalledLaunchableApps(this@MainActivity)
                     reloadDeviceData(permissionStatus)
+                    val (curCode, curName) = AppUpdateChecker.getCurrentVersionInfo(this@MainActivity)
+                    val res = AppUpdateChecker.checkForUpdate(this@MainActivity, curCode, curName)
+                    if (res.isUpdateAvailable) {
+                        availableUpdateDialog = res
+                    }
                 }
 
                 val roleLauncher = rememberLauncherForActivityResult(
@@ -452,6 +461,16 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
+                availableUpdateDialog?.let { updateRes ->
+                    val (curCode, curName) = remember { AppUpdateChecker.getCurrentVersionInfo(this@MainActivity) }
+                    UpdateAvailableDialog(
+                        updateResult = updateRes,
+                        currentVersionCode = curCode,
+                        currentVersionName = curName,
+                        onDismiss = { availableUpdateDialog = null }
+                    )
+                }
+
                 if (showAuthScreen) {
                     AuthAndImportScreen(
                         currentUser = currentUser,
@@ -610,7 +629,7 @@ class MainActivity : ComponentActivity() {
                                 onShowKernelSuInfo = {
                                     Toast.makeText(
                                         this@MainActivity,
-                                        "Flash /Download/GameDialer-v2.3-KernelSU.zip in KernelSU -> Modules, then reboot",
+                                        "Flash /Download/GameDialer-v2.4-KernelSU.zip in KernelSU -> Modules, then reboot",
                                         Toast.LENGTH_LONG
                                     ).show()
                                 },

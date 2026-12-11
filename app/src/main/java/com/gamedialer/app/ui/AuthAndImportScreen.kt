@@ -1,9 +1,8 @@
 package com.gamedialer.app.ui
 
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,6 +42,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -50,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -521,31 +522,195 @@ fun AuthAndImportScreen(
 }
 
 @Composable
+private fun DirectUpdateDownloadControls(
+    updateResult: AppUpdateCheckResult?,
+    currentVersionCode: Int,
+    currentVersionName: String,
+    onResultUpdated: (AppUpdateCheckResult) -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var isDownloading by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableIntStateOf(0) }
+    var downloadStatus by remember { mutableStateOf<String?>(null) }
+
+    fun startDirectDownload(isApk: Boolean) {
+        if (isDownloading) return
+        scope.launch {
+            isDownloading = true
+            downloadProgress = 0
+            downloadStatus = "Preparing download..."
+
+            val resolved = updateResult?.takeIf { !it.apkUrl.isNullOrBlank() || !it.kernelsuZipUrl.isNullOrBlank() }
+                ?: AppUpdateChecker.checkForUpdate(
+                    context = context,
+                    currentVersionCode = currentVersionCode,
+                    currentVersionName = currentVersionName
+                ).also { onResultUpdated(it) }
+
+            val targetUrl = if (isApk) resolved.apkUrl else resolved.kernelsuZipUrl
+            if (targetUrl.isNullOrBlank()) {
+                downloadStatus = "Download URL unavailable. Check internet connection."
+                isDownloading = false
+                return@launch
+            }
+
+            val ver = resolved.latestVersionName ?: currentVersionName
+            val fileName = if (isApk) {
+                "GameDialer-v$ver-release.apk"
+            } else {
+                "GameDialer-v$ver-KernelSU.zip"
+            }
+            val mime = if (isApk) "application/vnd.android.package-archive" else "application/zip"
+
+            downloadStatus = "Downloading $fileName..."
+            val result = AppUpdateChecker.downloadToDownloadsFolder(
+                context = context,
+                urlString = targetUrl,
+                fileName = fileName,
+                mimeType = mime,
+                onProgress = { pct -> downloadProgress = pct }
+            )
+
+            result.onSuccess { savedUri ->
+                downloadStatus = "Saved in Download/$fileName"
+                Toast.makeText(context, "Saved to Download/$fileName", Toast.LENGTH_LONG).show()
+                if (isApk) {
+                    AppUpdateChecker.launchApkInstaller(context, savedUri)
+                }
+            }.onFailure { err ->
+                downloadStatus = "Download failed: ${err.localizedMessage ?: "Network error"}"
+            }
+            isDownloading = false
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (isDownloading) {
+            LinearProgressIndicator(
+                progress = { (downloadProgress.coerceIn(0, 100)) / 100f },
+                color = OneColors.Green,
+                trackColor = Color.White.copy(alpha = 0.14f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(50))
+            )
+        }
+        downloadStatus?.let { status ->
+            Text(
+                text = if (isDownloading && downloadProgress > 0) "$status ($downloadProgress%)" else status,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    color = if (status.startsWith("Saved")) Color(0xFF86EFAC) else Color(0xFF7DD3FC)
+                )
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            LiquidGlassActionButton(
+                onClick = { startDirectDownload(isApk = true) },
+                enabled = !isDownloading,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp),
+                shape = RoundedCornerShape(12.dp),
+                containerBrush = Brush.verticalGradient(
+                    listOf(OneColors.Green, OneColors.GreenDark)
+                )
+            ) {
+                Text(
+                    text = if (updateResult?.isUpdateAvailable == true) "Update APK" else "Download APK",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+            LiquidGlassActionButton(
+                onClick = { startDirectDownload(isApk = false) },
+                enabled = !isDownloading,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = "KernelSU (.zip)",
+                    color = Color(0xFF7DD3FC),
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun UpdateAvailableDialog(
+    updateResult: AppUpdateCheckResult,
+    currentVersionCode: Int,
+    currentVersionName: String,
+    onDismiss: () -> Unit
+) {
+    var latestResult by remember { mutableStateOf<AppUpdateCheckResult?>(updateResult) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF17171C),
+        titleContentColor = Color.White,
+        textContentColor = Color(0xFFCBD5E1),
+        title = {
+            Text(
+                text = "Update Available (v${updateResult.latestVersionName ?: "New"})",
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Current: v$currentVersionName (Build $currentVersionCode)",
+                    style = MaterialTheme.typography.labelMedium.copy(color = OneColors.TextSecondary)
+                )
+                if (!updateResult.notes.isNullOrBlank()) {
+                    Text(
+                        text = updateResult.notes,
+                        style = MaterialTheme.typography.bodySmall.copy(color = Color.White)
+                    )
+                }
+                Text(
+                    text = "Files download directly into your phone's Download folder.",
+                    style = MaterialTheme.typography.bodySmall.copy(color = Color(0xFF86EFAC))
+                )
+                DirectUpdateDownloadControls(
+                    updateResult = latestResult,
+                    currentVersionCode = currentVersionCode,
+                    currentVersionName = currentVersionName,
+                    onResultUpdated = { latestResult = it }
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Later", color = OneColors.TextSecondary, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    )
+}
+
+@Composable
 fun AboutCreatorDialog(
     versionName: String,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val pkgInfo = remember {
-        runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.packageManager.getPackageInfo(
-                    context.packageName,
-                    PackageManager.PackageInfoFlags.of(0)
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                context.packageManager.getPackageInfo(context.packageName, 0)
-            }
-        }.getOrNull()
+    val (actualVersionCode, actualVersionName) = remember {
+        AppUpdateChecker.getCurrentVersionInfo(context)
     }
-    val actualVersionName = pkgInfo?.versionName ?: versionName
-    val actualVersionCode = remember(pkgInfo) {
-        if (pkgInfo == null) 13
-        else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pkgInfo.longVersionCode.toInt()
-        else @Suppress("DEPRECATION") pkgInfo.versionCode
-    }
+    val displayVersionName = actualVersionName.ifBlank { versionName }
 
     var checkingUpdate by remember { mutableStateOf(false) }
     var updateResult by remember { mutableStateOf<AppUpdateCheckResult?>(null) }
@@ -574,7 +739,7 @@ fun AboutCreatorDialog(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "Version: v$actualVersionName (Build $actualVersionCode)",
+                        text = "Version: v$displayVersionName (Build $actualVersionCode)",
                         style = MaterialTheme.typography.labelLarge.copy(
                             color = OneColors.Green,
                             fontWeight = FontWeight.SemiBold
@@ -613,7 +778,7 @@ fun AboutCreatorDialog(
                             updateResult = AppUpdateChecker.checkForUpdate(
                                 context = context,
                                 currentVersionCode = actualVersionCode,
-                                currentVersionName = actualVersionName
+                                currentVersionName = displayVersionName
                             )
                             checkingUpdate = false
                         }
@@ -622,8 +787,7 @@ fun AboutCreatorDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(42.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    containerBrush = Brush.verticalGradient(listOf(OneColors.Green, OneColors.GreenDark))
+                    shape = RoundedCornerShape(14.dp)
                 ) {
                     if (checkingUpdate) {
                         CircularProgressIndicator(
@@ -657,49 +821,12 @@ fun AboutCreatorDialog(
                     )
                 }
 
-                val apkUrl = updateResult?.apkUrl
-                val zipUrl = updateResult?.kernelsuZipUrl
-                val releasePageUrl = updateResult?.releasePageUrl ?: AppUpdateChecker.GITHUB_LATEST_RELEASE_URL
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    LiquidGlassActionButton(
-                        onClick = { openUrl(apkUrl ?: releasePageUrl) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(38.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text(
-                            text = if (updateResult?.isUpdateAvailable == true) {
-                                "Update APK"
-                            } else {
-                                "Latest APK"
-                            },
-                            color = Color(0xFF86EFAC),
-                            fontWeight = FontWeight.SemiBold,
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.align(Alignment.Center)
-                        )
-                    }
-                    LiquidGlassActionButton(
-                        onClick = { openUrl(zipUrl ?: releasePageUrl) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(38.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text(
-                            text = "KernelSU (.zip)",
-                            color = Color(0xFF7DD3FC),
-                            fontWeight = FontWeight.SemiBold,
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.align(Alignment.Center)
-                        )
-                    }
-                }
+                DirectUpdateDownloadControls(
+                    updateResult = updateResult,
+                    currentVersionCode = actualVersionCode,
+                    currentVersionName = displayVersionName,
+                    onResultUpdated = { updateResult = it }
+                )
             }
         },
         confirmButton = {
