@@ -3,7 +3,7 @@
 MODDIR="${0%/*}"
 SRC_APK="$MODDIR/system/priv-app/GameDialer/GameDialer.apk"
 TMP_APK="/data/local/tmp/GameDialer_update.apk"
-TARGET_VER="15"
+TARGET_VER="16"
 
 # Wait for Android boot and PackageManager to finish booting
 while [ "$(getprop sys.boot_completed)" != "1" ]; do

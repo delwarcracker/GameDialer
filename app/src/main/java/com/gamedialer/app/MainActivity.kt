@@ -629,7 +629,7 @@ class MainActivity : ComponentActivity() {
                                 onShowKernelSuInfo = {
                                     Toast.makeText(
                                         this@MainActivity,
-                                        "Flash /Download/GameDialer-v2.4-KernelSU.zip in KernelSU -> Modules, then reboot",
+                                        "Flash /Download/GameDialer-v2.5-KernelSU.zip in KernelSU -> Modules, then reboot",
                                         Toast.LENGTH_LONG
                                     ).show()
                                 },

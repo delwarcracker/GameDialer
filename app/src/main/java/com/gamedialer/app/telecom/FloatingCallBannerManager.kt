@@ -300,7 +300,7 @@ class FloatingCallBannerManager(private val context: Context) {
         rootView = container
         try {
             windowManager.addView(container, params)
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             rootView = null
         }
     }

@@ -1,5 +1,10 @@
 # GameDialer Changelog
 
+## v2.5 (Build 16)
+- **Non-Rooted Incoming Call Crash Fix:** Fixed `InCallService` background `FOREGROUND_SERVICE_TYPE_MICROPHONE` crash and `RemoteViews` `setBackgroundResource` notification exception on Android 13/14/15 non-rooted devices.
+- **Always-Visible Incoming Call UI:** Added `IMPORTANCE_HIGH` (silent) incoming call channel + `fullScreenIntent` (when Game Mode is OFF) + Heads-Up Banner fallback (when Overlay permission is missing in Game Mode) + `ActivityOptions` background launch support.
+- **Android 14/15 Ringer & Safety Hardening:** Added `MANAGE_OWN_CALLS`, `ContextCompat.RECEIVER_EXPORTED` in `CallRingerManager`, and full exception guards across Telecom callbacks.
+
 ## v2.4 (Build 15)
 - **KernelSU & Magisk Native Update Support:** Added `updateJson` in `module.prop` (`module_update.json`) so KernelSU Manager and Magisk Manager show an **Update** button directly in Modules to flash new releases.
 - **Startup Update Pop-Up:** App automatically checks GitHub `update.json` at launch and displays an update pop-up when a new release is available.

@@ -1,7 +1,7 @@
 id=gamedialer_privapp
 name=GameDialer Privileged (Root Call Recorder)
-version=v2.4
-versionCode=15
+version=v2.5
+versionCode=16
 author=Delwar Hussain (@delwarcracker)
-description=Installs GameDialer v2.4 into /system/priv-app with Startup Update Pop-up, Direct In-App Downloads to Download Folder, App Themes, Dialpad Number Box with Copy/Paste, Crash-Free Google Contacts Sync, Auto Game Mode, and KernelSU 2-way VOICE_CALL recording.
+description=Installs GameDialer v2.5 into /system/priv-app with Non-Rooted Incoming Call Crash Fix, Startup Update Pop-up, Direct In-App Downloads, App Themes, Auto Game Mode, and KernelSU 2-way VOICE_CALL recording.
 updateJson=https://raw.githubusercontent.com/delwarcracker/GameDialer/main/module_update.json

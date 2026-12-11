@@ -3,8 +3,10 @@ package com.gamedialer.app.telecom
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
+import android.os.Build
 import android.os.Bundle
 import android.telecom.Call
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -88,6 +90,11 @@ class InCallActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         com.gamedialer.app.gamemode.GameModePrefs.init(this)
         OneColors.applyTheme(com.gamedialer.app.gamemode.GameModePrefs.settings.value.themeStyle)
         enableEdgeToEdge(
@@ -117,7 +124,10 @@ class InCallActivity : ComponentActivity() {
 
                 LaunchedEffect(state) {
                     if (state == null) {
-                        finish()
+                        delay(250L)
+                        if (CallStateStore.callState.value == null) {
+                            finish()
+                        }
                     } else {
                         while (true) {
                             now = System.currentTimeMillis()

@@ -15,6 +15,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
+import androidx.core.content.ContextCompat
 
 /**
  * Plays incoming call ringtone and/or vibration strictly according to the device's
@@ -56,26 +57,29 @@ class CallRingerManager(private val context: Context) {
         stopAudioAndVibration()
         if (!isRinging) return
 
-        val filter = notificationManager.currentInterruptionFilter
-        if (filter == NotificationManager.INTERRUPTION_FILTER_NONE ||
-            filter == NotificationManager.INTERRUPTION_FILTER_ALARMS
-        ) {
-            return
-        }
+        try {
+            val filter = notificationManager.currentInterruptionFilter
+            if (filter == NotificationManager.INTERRUPTION_FILTER_NONE ||
+                filter == NotificationManager.INTERRUPTION_FILTER_ALARMS
+            ) {
+                return
+            }
 
-        when (audioManager.ringerMode) {
-            AudioManager.RINGER_MODE_SILENT -> {
-                // Silent mode: neither ringtone nor vibration
-            }
-            AudioManager.RINGER_MODE_VIBRATE -> {
-                startVibration()
-            }
-            AudioManager.RINGER_MODE_NORMAL -> {
-                startRingtoneSound()
-                if (shouldVibrateWhenRinging()) {
+            when (audioManager.ringerMode) {
+                AudioManager.RINGER_MODE_SILENT -> {
+                    // Silent mode: neither ringtone nor vibration
+                }
+                AudioManager.RINGER_MODE_VIBRATE -> {
                     startVibration()
                 }
+                AudioManager.RINGER_MODE_NORMAL -> {
+                    startRingtoneSound()
+                    if (shouldVibrateWhenRinging()) {
+                        startVibration()
+                    }
+                }
             }
+        } catch (_: Exception) {
         }
     }
 
@@ -157,9 +161,11 @@ class CallRingerManager(private val context: Context) {
     private fun registerReceiverIfNeeded() {
         if (receiverRegistered) return
         try {
-            context.registerReceiver(
+            ContextCompat.registerReceiver(
+                context,
                 ringerModeReceiver,
-                IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION)
+                IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION),
+                ContextCompat.RECEIVER_EXPORTED
             )
             receiverRegistered = true
         } catch (_: Exception) {

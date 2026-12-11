@@ -1,8 +1,8 @@
 {
-  "versionCode": 15,
-  "versionName": "2.4",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.4/GameDialer-v2.4-release.apk",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.4/GameDialer-v2.4-KernelSU.zip",
+  "versionCode": 16,
+  "versionName": "2.5",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.5/GameDialer-v2.5-release.apk",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.5/GameDialer-v2.5-KernelSU.zip",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "Auto Update Pop-up when a new release arrives, Direct In-App Download to Download folder (no Chrome needed) for both APK and KernelSU ZIP."
+  "notes": "Fixes non-rooted Android 14/15 incoming call crash & missing caller screen/banner (ForegroundService type fix, safe RemoteViews, fullScreenIntent & Heads-Up fallback)."
 }

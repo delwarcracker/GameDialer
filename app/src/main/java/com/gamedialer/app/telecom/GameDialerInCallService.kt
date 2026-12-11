@@ -1,6 +1,8 @@
 package com.gamedialer.app.telecom
 
 import android.Manifest
+import android.app.ActivityOptions
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -67,57 +69,67 @@ class GameDialerInCallService : InCallService(), CallController {
         recorderManager = CallRecorderManager(this)
         CallStateStore.controller = this
 
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        if (pm.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) {
-            proximityWakeLock = pm.newWakeLock(
-                PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK,
-                "GameDialer::ProximityScreenOff"
-            ).apply {
-                setReferenceCounted(false)
+        runCatching {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (pm.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) {
+                proximityWakeLock = pm.newWakeLock(
+                    PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK,
+                    "GameDialer::ProximityScreenOff"
+                ).apply {
+                    setReferenceCounted(false)
+                }
             }
         }
     }
 
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
-        if (!callsList.contains(call)) {
-            callsList.add(call)
-            call.registerCallback(callCallback)
-        }
-
-        if (callsList.size == 1) {
-            currentBannerOnlyMode = GameModePrefs.shouldUseBannerOnly(this)
-            val settings = GameModePrefs.settings.value
-            if (currentBannerOnlyMode && settings.autoSpeakerOnAnswer) {
-                pendingAutoSpeaker = true
+        try {
+            if (!callsList.contains(call)) {
+                callsList.add(call)
+                call.registerCallback(callCallback)
             }
-        }
 
-        val uiState = pushState() ?: return
-        if (hasRingingCall() && callsList.size == 1) {
-            ringerManager.startRinging()
-        } else if (!hasRingingCall()) {
-            ringerManager.stopRinging()
-        }
+            if (callsList.size == 1) {
+                currentBannerOnlyMode = runCatching {
+                    GameModePrefs.shouldUseBannerOnly(this)
+                }.getOrDefault(GameModePrefs.settings.value.isGameModeEnabled)
+                val settings = GameModePrefs.settings.value
+                if (currentBannerOnlyMode && settings.autoSpeakerOnAnswer) {
+                    pendingAutoSpeaker = true
+                }
+            }
 
-        startCallForeground(uiState)
-        updateProximitySensorLock()
+            val uiState = pushState() ?: return
+            if (hasRingingCall() && callsList.size == 1) {
+                runCatching { ringerManager.startRinging() }
+            } else if (!hasRingingCall()) {
+                runCatching { ringerManager.stopRinging() }
+            }
 
-        if (currentBannerOnlyMode) {
-            bannerManager.showOrUpdate(uiState)
-        } else {
-            launchFullScreenCallUi()
+            startCallForeground(uiState, includeMicrophone = false)
+            updateProximitySensorLock()
+
+            if (currentBannerOnlyMode) {
+                bannerManager.showOrUpdate(uiState)
+            } else {
+                launchFullScreenCallUi()
+            }
+        } catch (_: Throwable) {
+            CallStateStore.callState.value?.let {
+                CallNotificationHelper.updateNotification(this, it)
+            }
         }
     }
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
-        call.unregisterCallback(callCallback)
+        runCatching { call.unregisterCallback(callCallback) }
         callsList.remove(call)
         connectTimes.remove(call)
 
         if (!hasRingingCall()) {
-            ringerManager.stopRinging()
+            runCatching { ringerManager.stopRinging() }
         }
 
         if (callsList.isEmpty()) {
@@ -125,11 +137,11 @@ class GameDialerInCallService : InCallService(), CallController {
             autoRecordCheckedForCall = false
             isExternalAudioRoute = false
             releaseProximitySensorLock()
-            recorderManager.stopRecording()
+            runCatching { recorderManager.stopRecording() }
             bannerManager.dismiss()
             CallStateStore.update(null)
             CallNotificationHelper.cancelNotification(this)
-            stopForeground(STOP_FOREGROUND_REMOVE)
+            runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
         } else {
             pushState()
         }
@@ -277,7 +289,7 @@ class GameDialerInCallService : InCallService(), CallController {
                 Toast.makeText(this, "Recording saved in Recordings tab", Toast.LENGTH_SHORT).show()
             }
         } else {
-            CallStateStore.callState.value?.let { startCallForeground(it) }
+            CallStateStore.callState.value?.let { startCallForeground(it, includeMicrophone = true) }
             val call = primaryCall()
             val (num, name) = call?.let { displayTitleFor(it) } ?: ("" to null)
             val label = name?.takeIf { n -> n.isNotBlank() } ?: num.ifBlank { "Call" }
@@ -303,25 +315,64 @@ class GameDialerInCallService : InCallService(), CallController {
         refreshOutputs()
     }
 
-    private fun startCallForeground(uiState: CallUiState) {
-        val notification = CallNotificationHelper.buildCallNotification(this, uiState)
+    private fun startCallForeground(uiState: CallUiState, includeMicrophone: Boolean = false) {
+        val notification = runCatching {
+            CallNotificationHelper.buildCallNotification(this, uiState)
+        }.getOrElse {
+            CallNotificationHelper.buildFallbackNotification(this, uiState)
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
-                PackageManager.PERMISSION_GRANTED
-            val fgType = if (hasMic) {
+            val hasMic = includeMicrophone && ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED
+            val primaryType = if (hasMic) {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
             } else {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
             }
-            startForeground(CallNotificationHelper.NOTIFICATION_ID, notification, fgType)
+            val started = runCatching {
+                startForeground(CallNotificationHelper.NOTIFICATION_ID, notification, primaryType)
+            }.isSuccess
+            if (!started && hasMic) {
+                val retried = runCatching {
+                    startForeground(
+                        CallNotificationHelper.NOTIFICATION_ID,
+                        notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
+                    )
+                }.isSuccess
+                if (retried) return
+            }
+            if (!started) {
+                val fallbackStarted = runCatching {
+                    startForeground(
+                        CallNotificationHelper.NOTIFICATION_ID,
+                        CallNotificationHelper.buildFallbackNotification(this, uiState),
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
+                    )
+                }.isSuccess
+                if (!fallbackStarted) {
+                    CallNotificationHelper.updateNotification(this, uiState)
+                }
+            }
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                CallNotificationHelper.NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
-            )
+            runCatching {
+                startForeground(
+                    CallNotificationHelper.NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
+                )
+            }.onFailure {
+                CallNotificationHelper.updateNotification(this, uiState)
+            }
         } else {
-            startForeground(CallNotificationHelper.NOTIFICATION_ID, notification)
+            runCatching {
+                startForeground(CallNotificationHelper.NOTIFICATION_ID, notification)
+            }.onFailure {
+                CallNotificationHelper.updateNotification(this, uiState)
+            }
         }
     }
 
@@ -336,7 +387,9 @@ class GameDialerInCallService : InCallService(), CallController {
             AutoRecordMode.OFF -> false
         }
         if (shouldRecord) {
-            CallStateStore.callState.value?.let { startCallForeground(it) }
+            CallStateStore.callState.value?.let {
+                startCallForeground(it, includeMicrophone = true)
+            }
             val label = contactName?.takeIf { it.isNotBlank() } ?: number.ifBlank { "Call" }
             val ts = connectTimes[call] ?: System.currentTimeMillis()
             val started = recorderManager.startRecording(label, number, ts)
@@ -358,7 +411,26 @@ class GameDialerInCallService : InCallService(), CallController {
                     Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
             )
         }
-        startActivity(intent)
+        val launched = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val opts = ActivityOptions.makeBasic()
+                    .setPendingIntentBackgroundActivityStartMode(
+                        ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                    )
+                val pi = PendingIntent.getActivity(
+                    this,
+                    200,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                pi.send(this, 0, null, null, null, null, opts.toBundle())
+            } else {
+                startActivity(intent)
+            }
+        }.isSuccess
+        if (!launched) {
+            runCatching { startActivity(intent) }
+        }
     }
 
     private fun setSpeakerEnabled(enabled: Boolean) {
@@ -551,6 +623,7 @@ class GameDialerInCallService : InCallService(), CallController {
             )?.use { cursor ->
                 val nameIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
                 val numIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                if (nameIdx < 0 || numIdx < 0) return@use null
                 while (cursor.moveToNext()) {
                     val cNum = cursor.getString(numIdx).orEmpty().filter(Char::isDigit)
                     if (cNum.isBlank()) continue
