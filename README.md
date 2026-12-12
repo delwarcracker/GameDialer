@@ -3,7 +3,7 @@
   <h1>GameDialer</h1>
   <p><strong>Never lose a game to an incoming full-screen call again.</strong></p>
   <p>
-    An iOS Liquid Glass Phone &amp; Dialer app built for gamers — incoming calls stay in a compact, draggable <strong>Floating Top Call Banner</strong> with Mute &amp; Loudspeaker controls during gameplay, and switch seamlessly to a full-featured Call Screen when you're not gaming.
+    An iOS Liquid Glass Phone &amp; Dialer built for gamers — incoming calls stay inside a compact, draggable <strong>Floating Top Call Banner</strong> with Mute &amp; Loudspeaker controls during gameplay, switch cleanly to a sharp <strong>Full-Screen Call UI</strong> when you exit games, and protect you with built-in <strong>Caller ID, Spam/Scam Alerts, Automated Call Screening &amp; Voicemail</strong>.
   </p>
   <p>
     <a href="https://github.com/delwarcracker/GameDialer/releases/latest">
@@ -11,11 +11,14 @@
     </a>
     <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-38BDF8?style=for-the-badge" alt="Android 8.0+" />
     <img src="https://img.shields.io/badge/Root%20%26%20Non--Root-Supported-A855F7?style=for-the-badge" alt="Root & Non-Root" />
+    <img src="https://img.shields.io/badge/Privacy--First-allowBackup%3Dfalse-F59E0B?style=for-the-badge" alt="Privacy First" />
   </p>
   <p>
     <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.0/GameDialer-v3.0-release.apk"><strong>Download APK (Non-Root)</strong></a>
     &nbsp;•&nbsp;
     <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.0/GameDialer-v3.0-KernelSU.zip"><strong>Download Root Module (.zip for KernelSU / Magisk)</strong></a>
+    &nbsp;•&nbsp;
+    <a href="https://github.com/delwarcracker/GameDialer/blob/main/CHANGELOG.md"><strong>Changelog</strong></a>
   </p>
 </div>
 
@@ -23,12 +26,12 @@
 
 ## 🎯 Why GameDialer? (Main Purpose)
 
-On Android, normal dialers hijack your entire screen whenever a call rings — minimizing your game, breaking controls, or causing lag in **BGMI, PUBG, Free Fire, COD Mobile, Genshin Impact, and other games**.
+On Android, standard dialers hijack the entire screen whenever a call arrives — minimizing your game, breaking touch controls, or causing frame drops in **BGMI, PUBG, Free Fire, COD Mobile, Genshin Impact, and other games**.
 
-**GameDialer solves this:**
-- **While Gaming (Game Mode ON):** Incoming & ongoing calls stay inside a sleek **Floating Top Banner** (`Answer`, `Decline/End`, `Mute`, `Speaker`, `Minimize Pill`) right above your game — **zero full-screen interruption**.
-- **Auto Game Detection:** Automatically turns **Game Mode ON** the moment you launch a game, and turns it **OFF** when you exit back to your Home screen or normal apps.
-- **When Not Gaming (Game Mode OFF):** Gives you a sharp, modern **Full-Screen Liquid Glass Call Screen** (`Add Call`, `Hold`, `Swap`, `Merge`, `Keypad`, `Record`, `Speaker`, `Mute`, `Quick SMS Reply`).
+**GameDialer solves this cleanly:**
+- **While Gaming (Game Mode ON):** Incoming & ongoing calls stay inside a sleek **Floating Top Banner** (`Answer`, `Decline/End`, `Mute`, `Loudspeaker`, `Minimize Pill`) right above your game — **zero full-screen interruption**.
+- **Auto Game Detection:** Automatically turns **Game Mode ON** when a game launches, and turns it **OFF** when you exit back to normal apps.
+- **When Not Gaming (Game Mode OFF):** Opens a crisp **Full-Screen Liquid Glass Call UI** (`Add Call`, `Hold`, `Swap`, `Merge`, `Keypad`, `Record`, `Speaker`, `Mute`, `Quick SMS / Voicemail Decline`).
 
 ---
 
@@ -46,7 +49,7 @@ On Android, normal dialers hijack your entire screen whenever a call rings — m
     </td>
     <td align="center" width="25%">
       <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/recordings.jpg" alt="Call Recordings & Settings" width="210" />
-      <br /><strong>2-Way Call Recording</strong>
+      <br /><strong>2-Way Recording &amp; Voicemail</strong>
     </td>
     <td align="center" width="25%">
       <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/about-updater.jpg" alt="About & Direct Updater" width="210" />
@@ -57,27 +60,36 @@ On Android, normal dialers hijack your entire screen whenever a call rings — m
 
 ---
 
-## ✨ Highlighted Features
+## ✨ Main Highlighted Features
 
-- 🎮 **Game Mode Top Call Banner** — Draggable Liquid Glass floating banner & minimizable call pill with instant `Answer`, `Decline/End`, `Mute`, and `Loudspeaker` buttons. Never opens full screen while Game Mode is active.
-- ⚡ **Smart Auto Game Detection** — Detects installed games (`UsageStatsManager` + real-time Accessibility monitor) and auto-toggles Game Mode ON/OFF automatically.
-- 📞 **Full-Screen Dialer UI (Game Mode OFF)** — Large sharp controls supporting `Add Call`, `Hold / Resume`, `Swap`, `Merge Conference`, `DTMF Keypad`, `Record`, `Speaker`, `Mute`, and `Quick SMS Reply`.
-- 🎨 **5 iOS Liquid Glass Themes** — Switch anytime between **Obsidian**, **Emerald**, **Ocean**, **Violet**, and **Crimson**.
-- 🔔 **Notification Shade Banner & Native `CallStyle`** — Matching call controls in the notification shade, plus official Android 14/15 `CallStyle` & Heads-Up fallback so calls never miss or crash on **Non-Rooted** devices (iQOO, Vivo, Realme, Oppo, Xiaomi, Samsung, Pixel).
-- 🎙️ **2-Way Call Recording & Built-In Player:**
-  - **Root (KernelSU / Magisk):** Installs as `/system/priv-app` with `CAPTURE_AUDIO_OUTPUT` for crystal-clear internal 2-way `VOICE_CALL` recording (just like Google Dialer).
-  - **Non-Root Fallback:** Supports `VOICE_RECOGNITION` / `MIC` recording with Accessibility Helper & Auto-Speaker option.
-  - Listen, seek, share, or delete recordings inside the **Recordings** tab or Call History `(i)` info screen.
-- 👥 **Unlimited Contacts, T9 Dialpad & Firebase Sync:**
-  - Loads full contact lists (no 500-contact cap) and prioritizes **saved contact names** over carrier CNAP caller IDs.
-  - Built-in number display box above the keypad with one-tap **Paste / Copy / Clear**.
-  - Optional **Firebase Sign-In / Sign-Up** and **Google Account / `.vcf` / `.csv` Contacts Import**.
-- 🔊 **Smart Audio & Ear Proximity:** Respects Normal / Vibrate / Silent ringer modes + DND, and turns screen OFF automatically near your ear (`PROXIMITY_SCREEN_OFF_WAKE_LOCK`).
-- 🛡️ **Caller ID, Spam Scoring & Scam Protection** — Pre-seeded offline Room Caller ID database + multi-signal Spam (`0–100%`) & Scam Alert warnings (`InCallActivity`, Floating Banner, Call History, and `(i)` Detail with Block / Report Scam / Mark Safe).
-- 🚫 **Automated Call Screening (`CallScreeningService`)** — Evaluates incoming calls before ringing (`Off`, `Block High-Risk Scam & Blocked`, `Silence Suspected Spam`, `Screen All Unknown Callers`).
-- 📼 **Voicemail Inbox & Custom Greeting** — Manage carrier visual voicemails, custom audio/text greetings, voice notes, and 1-tap Voicemail Greeting decline.
-- 🏗️ **Room + WorkManager + MVVM Navigation** — Structured local caching, reliable background maintenance workers, `allowBackup="false"`, and least-privilege permissions.
-- 🔄 **Direct In-App Updates (No Chrome Needed):** Instant live release check without CDN wait, direct download into `Download/` with progress %, plus native **Update** inside **KernelSU / Magisk Manager → Modules**.
+### 🎮 Gaming & Call Experience
+- **Floating Top Call Banner (`Game Mode`)** — Draggable Liquid Glass top banner + minimizable pill with `Answer`, `Decline/End`, `Mute`, and `Speaker`, keeping games uninterrupted (`Quick Settings Tile` supported).
+- **Auto Game Detection** — Detects foreground games (`UsageStatsManager` + real-time Accessibility check) and toggles Game Mode automatically.
+- **Full-Screen Liquid Glass Call UI (`Game Mode OFF`)** — Large high-contrast buttons for `Add Call`, `Hold / Resume`, `Swap`, `Merge Conference`, `DTMF Keypad`, `Record`, `Speaker`, `Mute`, and `Quick SMS / Voicemail Decline`.
+- **5 iOS Liquid Glass Themes** — Instant switching between **Obsidian**, **Emerald**, **Ocean**, **Violet**, and **Crimson**.
+- **Notification Shade & Native `CallStyle` Support** — Matching notification banner controls + Android 14/15 `CallStyle` & Heads-Up fallback so incoming calls reliably wake non-rooted OEM devices (iQOO, Vivo, Xiaomi, Realme, Oppo, Samsung, Pixel).
+- **Smart Hardware & Proximity Controls:**
+  - Press **Volume Up / Volume Down / Power** during an incoming call to silence ringtone & vibration immediately (respects Ring, Vibrate, Silent & DND).
+  - Automatic screen-off near your ear (`PROXIMITY_SCREEN_OFF_WAKE_LOCK`).
+
+### 🛡️ Caller ID, Spam Scoring, Scam Protection & Screening (`New in v3.0`)
+- **Offline Privacy-First Caller ID Database (Room DB):** Pre-seeded with verified public helplines (`1930` Cybercrime, `112`, `100`, `108`, `1091`, `139`, `198`), TRAI `140` / `160` telemarketing & BFSI series, toll-free prefixes, India STD/mobile & international region lookup, plus custom Caller ID tagging inside **`(i)`**.
+- **Real-Time Spam Scoring (`0–100%`) & Scam Warnings:** Multi-signal engine scores telemarketing prefixes, high-risk international VoIP/Wangiri prefixes, spoof digit patterns, 30-minute robocall bursts, and user reports — showing **`SCAM ALERT` / `SCAM RISK` / `SPAM %`** warnings on **Incoming Full-Screen**, **Floating Banner**, **Notifications**, **Call History**, and **`(i)` Call Detail**.
+- **Automated Call Screening (`CallScreeningService`):** Screens incoming calls **before ringing** with 4 configurable policies (`Off`, `Block High-Risk Scam & Blocked`, `Silence Suspected Spam`, `Screen All Unknown Callers`) plus 1-tap `Block`, `Report Scam`, and `Mark Safe`.
+
+### 📞 Contacts, Call History, Recording & Voicemail
+- **Universal Contact Photos:** Loads high-res & thumbnail contact avatars reliably across **Incoming Full-Screen**, **Top Call Banner**, **Notifications**, **Call History**, **Contacts**, **T9 Dialpad**, and **`(i)` Detail**.
+- **Smart Grouped Call History & `(i)` Full Timeline:** Combines repeated calls from a number into one clean row with count badge `(5)`, exact clock timestamp, and talk duration — tap **`(i)`** to inspect the complete chronological call timeline, total calls/talk-time summary, Caller ID/Scam controls, and call recordings.
+- **2-Way Call Recording & Built-In Audio Player:**
+  - **Root (`KernelSU / Magisk`):** Installs into `/system/priv-app` with `CAPTURE_AUDIO_OUTPUT` for internal 2-way `VOICE_CALL` recording.
+  - **Non-Root Fallback:** Supports `VOICE_RECOGNITION` / `MIC` recording with Accessibility Helper & Auto-Speaker toggle.
+- **Voicemail Inbox & Custom Greeting (`New in v3.0`):** Carrier Visual Voicemail sync (`VoicemailContract`), custom text & audio greeting recorder, voice memo recorder, Play/Stop, Mark Read, Delete, and 1-tap Voicemail Greeting decline.
+- **Unlimited Contacts, T9 Dialpad & Optional Sync:** Loads full contact lists without caps, prioritizes saved names over carrier CNAP, includes keypad Paste/Copy/Clear, and supports optional **Firebase Sign-In/Sign-Up** + **Google / `.vcf` / `.csv` Contacts Import**.
+
+### 🔄 Instant Updates, Architecture & Security
+- **Zero-Cache In-App Direct Updater:** Resolves `/releases/latest` without 5-minute CDN delay, checks on launch & resume, downloads APK/Root `.zip` straight to `Download/` with progress %, and updates natively in KernelSU/Magisk.
+- **Modular Clean Architecture:** Separated into **MVVM (`DialerViewModel` + `DialerRepository` + Jetpack `NavHost`)**, **Room Database (`GameDialerDatabase`)**, and **WorkManager (`CallLogAndRecordingSyncWorker`, `GameModeMaintenanceWorker`)**.
+- **Hardened Security & Least-Privilege:** Externalized signing credentials (`keystore.properties` / env vars), `android:allowBackup="false"` with explicit XML exclusion rules, scoped `google-services.json`, minimal runtime/manifest permissions, and automated JUnit + AndroidX Test coverage ([SECURITY.md](SECURITY.md)).
 
 ---
 
@@ -89,7 +101,7 @@ On Android, normal dialers hijack your entire screen whenever a call rings — m
 | **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.0-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.0/GameDialer-v3.0-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
 
 ### Recommended Setup Checklist (Especially Non-Root Vivo / iQOO / Xiaomi / Realme)
-1. Open **Setup** tab → set **Default phone app** & allow **Phone / Contacts / Notifications**.
+1. Open **Setup** tab → set **Default phone app**, **Automated call screening**, and allow **Phone / Contacts / Notifications**.
 2. Enable **Display over other apps** (for the floating Game Mode call banner).
 3. Enable **Full-screen incoming calls** (`Android 14/15`).
 4. On **iQOO / Vivo / Xiaomi / Oppo / Realme**, tap **Vivo/iQOO/OEM Call Fix** in Setup and turn ON **Display in background**, **Lock screen display**, **Autostart**, and **Battery → Unrestricted**.
