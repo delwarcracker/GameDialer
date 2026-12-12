@@ -7,20 +7,29 @@
   </p>
   <p>
     <a href="https://github.com/delwarcracker/GameDialer/releases/latest">
-      <img src="https://img.shields.io/badge/Latest%20Release-v3.0-00D65B?style=for-the-badge" alt="Latest Release v3.0" />
+      <img src="https://img.shields.io/github/v/release/delwarcracker/GameDialer?style=for-the-badge&color=00D65B&label=Latest%20Release" alt="Latest Release" />
     </a>
-    <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-38BDF8?style=for-the-badge" alt="Android 8.0+" />
-    <img src="https://img.shields.io/badge/Root%20%26%20Non--Root-Supported-A855F7?style=for-the-badge" alt="Root & Non-Root" />
-    <img src="https://img.shields.io/badge/Privacy--First-allowBackup%3Dfalse-F59E0B?style=for-the-badge" alt="Privacy First" />
+    <a href="https://github.com/delwarcracker/GameDialer/releases">
+      <img src="https://img.shields.io/github/release-date/delwarcracker/GameDialer?style=for-the-badge&color=38BDF8&label=Released" alt="Release Timestamp" />
+    </a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases">
+      <img src="https://img.shields.io/github/downloads/delwarcracker/GameDialer/total?style=for-the-badge&color=A855F7&label=Downloads" alt="Total Downloads" />
+    </a>
   </p>
   <p>
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.0/GameDialer-v3.0-release.apk"><strong>Download APK (Non-Root)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.0/GameDialer-v3.0-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.0/GameDialer-v3.0-KernelSU.zip"><strong>Download Root Module (.zip for KernelSU / Magisk)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.0/GameDialer-v3.0-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/blob/main/CHANGELOG.md"><strong>Changelog</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.0)</strong></a>
+    &nbsp;•&nbsp;
+    <a href="https://github.com/delwarcracker/GameDialer/releases"><strong>📦 All Releases</strong></a>
+    &nbsp;•&nbsp;
+    <a href="https://github.com/delwarcracker/GameDialer/blob/main/CHANGELOG.md"><strong>📝 Changelog</strong></a>
   </p>
 </div>
+
+> **🔥 Highlighted Core Purpose:** Normal dialers interrupt your game with a full-screen incoming call. **GameDialer** keeps calls inside a compact **Floating Top Banner** while gaming (`Game Mode ON`), auto-detects when games open/close, records **2-way calls** (KernelSU Root & Non-Root), blocks fraud with **Caller ID + Spam/Scam Warnings + Call Screening**, and manages **Voicemail** — all with `allowBackup="false"` privacy protection.
 
 ---
 
@@ -105,6 +114,22 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
 2. Enable **Display over other apps** (for the floating Game Mode call banner).
 3. Enable **Full-screen incoming calls** (`Android 14/15`).
 4. On **iQOO / Vivo / Xiaomi / Oppo / Realme**, tap **Vivo/iQOO/OEM Call Fix** in Setup and turn ON **Display in background**, **Lock screen display**, **Autostart**, and **Battery → Unrestricted**.
+
+---
+
+## 📦 Releases & Latest Version
+
+<p>
+  <a href="https://github.com/delwarcracker/GameDialer/releases/latest">
+    <img src="https://img.shields.io/github/v/release/delwarcracker/GameDialer?style=for-the-badge&color=00D65B&label=Latest%20Release" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/delwarcracker/GameDialer/releases">
+    <img src="https://img.shields.io/github/release-date/delwarcracker/GameDialer?style=for-the-badge&color=38BDF8&label=Released" alt="Release Timestamp" />
+  </a>
+</p>
+
+- 🚀 [**Open Latest Release (`v3.0` — Build 21)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
+- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.0`, `v2.9`, `v2.8`…) was published
 
 ---
 
