@@ -1,8 +1,8 @@
 {
-  "versionCode": 18,
-  "versionName": "2.7",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.7/GameDialer-v2.7-release.apk",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.7/GameDialer-v2.7-KernelSU.zip",
+  "versionCode": 19,
+  "versionName": "2.8",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.8/GameDialer-v2.8-release.apk",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.8/GameDialer-v2.8-KernelSU.zip",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "Fixes non-rooted Auto/Manual Call Recording crash on iQOO 9 & Android 14/15 (keeps rooted KernelSU VOICE_CALL & FGS intact; skips foreground promotion & VOICE_CALL on non-rooted devices and wraps MediaRecorder creation safely)."
+  "notes": "Groups repeated calls into 1 row with (count) badge, silences incoming ringtone/vibration via Volume or Power button, and displays saved Contact Photo in both Full-Screen & Top Call Banner."
 }

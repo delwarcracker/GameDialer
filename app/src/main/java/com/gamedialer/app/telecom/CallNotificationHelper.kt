@@ -8,6 +8,11 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
+import android.graphics.RectF
 import android.os.SystemClock
 import android.provider.Settings
 import android.telecom.Call
@@ -17,6 +22,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.IconCompat
 import com.gamedialer.app.R
 import java.util.concurrent.ConcurrentHashMap
 
@@ -121,6 +127,7 @@ object CallNotificationHelper {
                 channelId = channelId,
                 displayTitle = displayTitle,
                 number = state.number,
+                callerPhoto = state.callerPhoto,
                 fullScreenIntent = inCallActivityPendingIntent
             )
         }
@@ -177,17 +184,22 @@ object CallNotificationHelper {
         channelId: String,
         displayTitle: String,
         number: String,
+        callerPhoto: Bitmap?,
         fullScreenIntent: PendingIntent
     ): Notification {
-        val caller = Person.Builder()
+        val circularPhoto = callerPhoto?.let { toCircularBitmap(it) }
+        val callerBuilder = Person.Builder()
             .setName(displayTitle)
             .setImportant(true)
-            .build()
+        if (circularPhoto != null) {
+            callerBuilder.setIcon(IconCompat.createWithBitmap(circularPhoto))
+        }
+        val caller = callerBuilder.build()
         val answerIntent = actionPendingIntent(context, ACTION_ANSWER, 1)
         val declineIntent = actionPendingIntent(context, ACTION_DECLINE, 4)
 
         return runCatching {
-            NotificationCompat.Builder(context, channelId)
+            val builder = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_call_answer)
                 .setContentTitle(displayTitle)
                 .setContentText(if (number.isNotBlank() && number != displayTitle) "Incoming call • $number" else "Incoming call")
@@ -200,7 +212,10 @@ object CallNotificationHelper {
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setContentIntent(fullScreenIntent)
                 .setFullScreenIntent(fullScreenIntent, true)
-                .build()
+            if (circularPhoto != null) {
+                builder.setLargeIcon(circularPhoto)
+            }
+            builder.build()
         }.getOrElse {
             NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_call_answer)
@@ -213,10 +228,28 @@ object CallNotificationHelper {
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setContentIntent(fullScreenIntent)
                 .setFullScreenIntent(fullScreenIntent, true)
+                .apply {
+                    if (circularPhoto != null) setLargeIcon(circularPhoto)
+                }
                 .addAction(R.drawable.ic_call_answer, "Answer", answerIntent)
                 .addAction(R.drawable.ic_call_end, "Decline", declineIntent)
                 .build()
         }
+    }
+
+    private fun toCircularBitmap(src: Bitmap): Bitmap {
+        val size = minOf(src.width, src.height).coerceAtLeast(1)
+        val left = (src.width - size) / 2
+        val top = (src.height - size) / 2
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val rect = Rect(left, top, left + size, top + size)
+        val dst = RectF(0f, 0f, size.toFloat(), size.toFloat())
+        canvas.drawOval(dst, paint)
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(src, rect, dst, paint)
+        return out
     }
 
     fun buildFallbackNotification(context: Context, state: CallUiState): Notification {
@@ -244,6 +277,7 @@ object CallNotificationHelper {
                 channelId = channelId,
                 displayTitle = displayTitle,
                 number = state.number,
+                callerPhoto = state.callerPhoto,
                 fullScreenIntent = inCallPendingIntent
             )
         }

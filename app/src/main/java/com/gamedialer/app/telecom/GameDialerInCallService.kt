@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -36,6 +38,7 @@ class GameDialerInCallService : InCallService(), CallController {
     private var isExternalAudioRoute = false
     private var proximityWakeLock: PowerManager.WakeLock? = null
     private val connectTimes = mutableMapOf<Call, Long>()
+    private val contactPhotoCache = mutableMapOf<String, Bitmap?>()
 
     private val callCallback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
@@ -145,6 +148,7 @@ class GameDialerInCallService : InCallService(), CallController {
             bannerManager.dismiss()
             CallStateStore.update(null)
             CallNotificationHelper.cancelNotification(this)
+            contactPhotoCache.clear()
             runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
         } else {
             pushState()
@@ -191,6 +195,15 @@ class GameDialerInCallService : InCallService(), CallController {
             CallStateStore.updateAudio(isMuted, speakerOn)
             refreshOutputs()
         }
+    }
+
+    override fun onSilenceRinger() {
+        super.onSilenceRinger()
+        silenceRinger()
+    }
+
+    override fun silenceRinger() {
+        runCatching { ringerManager.silenceByUser() }
     }
 
     override fun answerCall() {
@@ -532,17 +545,25 @@ class GameDialerInCallService : InCallService(), CallController {
 
     private fun displayTitleFor(call: Call): Pair<String, String?> {
         val number = call.details?.handle?.schemeSpecificPart.orEmpty()
-        val savedContact = lookupContactName(number)?.takeIf { it.isNotBlank() }
-        val callerName = savedContact
+        val (savedContact, _) = lookupContactInfo(number)
+        val callerName = savedContact?.takeIf { it.isNotBlank() }
             ?: call.details?.callerDisplayName?.takeIf { it.isNotBlank() }
         return number to callerName
     }
 
     private fun pushState(): CallUiState? {
         val primary = primaryCall() ?: return null
-        val (number, callerName) = displayTitleFor(primary)
+        val number = primary.details?.handle?.schemeSpecificPart.orEmpty()
+        val (savedContact, photoUri) = lookupContactInfo(number)
+        val callerName = savedContact?.takeIf { it.isNotBlank() }
+            ?: primary.details?.callerDisplayName?.takeIf { it.isNotBlank() }
         val callState = stateOf(primary)
         val prev = CallStateStore.callState.value
+        val callerPhoto = if (prev != null && prev.number == number && prev.callerPhoto != null) {
+            prev.callerPhoto
+        } else {
+            loadContactPhoto(number, photoUri)
+        }
 
         val connectTime = when {
             primary.details?.connectTimeMillis != null && primary.details.connectTimeMillis > 0L ->
@@ -589,7 +610,8 @@ class GameDialerInCallService : InCallService(), CallController {
             hasMultipleCalls = callsList.size > 1,
             canHold = canHold,
             canMerge = canMerge,
-            waitingCallTitle = waitingTitle
+            waitingCallTitle = waitingTitle,
+            callerPhoto = callerPhoto
         )
 
         CallStateStore.update(uiState)
@@ -601,12 +623,14 @@ class GameDialerInCallService : InCallService(), CallController {
         return uiState
     }
 
-    private fun lookupContactName(number: String): String? {
-        if (number.isBlank()) return null
+    private fun lookupContactName(number: String): String? = lookupContactInfo(number).first
+
+    private fun lookupContactInfo(number: String): Pair<String?, String?> {
+        if (number.isBlank()) return null to null
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
             != PackageManager.PERMISSION_GRANTED
         ) {
-            return null
+            return null to null
         }
         val directMatch = try {
             val uri = Uri.withAppendedPath(
@@ -615,20 +639,31 @@ class GameDialerInCallService : InCallService(), CallController {
             )
             contentResolver.query(
                 uri,
-                arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME),
+                arrayOf(
+                    ContactsContract.PhoneLookup.DISPLAY_NAME,
+                    ContactsContract.PhoneLookup.PHOTO_URI,
+                    ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI
+                ),
                 null,
                 null,
                 null
             )?.use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0)?.takeIf { it.isNotBlank() } else null
+                if (cursor.moveToFirst()) {
+                    val name = cursor.getString(0)?.takeIf { it.isNotBlank() }
+                    val photo = cursor.getString(1)?.takeIf { it.isNotBlank() }
+                        ?: cursor.getString(2)?.takeIf { it.isNotBlank() }
+                    if (name != null || photo != null) name to photo else null
+                } else {
+                    null
+                }
             }
         } catch (_: Exception) {
             null
         }
-        if (directMatch != null) return directMatch
+        if (directMatch != null && directMatch.first != null) return directMatch
 
         val targetDigits = number.filter(Char::isDigit)
-        if (targetDigits.length < 7) return null
+        if (targetDigits.length < 7) return directMatch ?: (null to null)
         val targetTail = if (targetDigits.length >= 10) targetDigits.takeLast(10) else targetDigits
 
         return try {
@@ -636,7 +671,9 @@ class GameDialerInCallService : InCallService(), CallController {
                 ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
                 arrayOf(
                     ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-                    ContactsContract.CommonDataKinds.Phone.NUMBER
+                    ContactsContract.CommonDataKinds.Phone.NUMBER,
+                    ContactsContract.CommonDataKinds.Phone.PHOTO_URI,
+                    ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI
                 ),
                 null,
                 null,
@@ -644,21 +681,53 @@ class GameDialerInCallService : InCallService(), CallController {
             )?.use { cursor ->
                 val nameIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
                 val numIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-                if (nameIdx < 0 || numIdx < 0) return@use null
+                val photoIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_URI)
+                val thumbIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI)
+                if (nameIdx < 0 || numIdx < 0) return@use null to null
                 while (cursor.moveToNext()) {
                     val cNum = cursor.getString(numIdx).orEmpty().filter(Char::isDigit)
                     if (cNum.isBlank()) continue
                     val cTail = if (cNum.length >= 10) cNum.takeLast(10) else cNum
                     if (cNum == targetDigits || cTail == targetTail) {
-                        val cName = cursor.getString(nameIdx)?.trim()
-                        if (!cName.isNullOrBlank()) return@use cName
+                        val cName = cursor.getString(nameIdx)?.trim()?.takeIf { it.isNotBlank() }
+                        val cPhoto = (if (photoIdx >= 0) cursor.getString(photoIdx) else null)
+                            ?.takeIf { it.isNotBlank() }
+                            ?: (if (thumbIdx >= 0) cursor.getString(thumbIdx) else null)
+                                ?.takeIf { it.isNotBlank() }
+                        if (cName != null) return@use cName to cPhoto
                     }
                 }
-                null
-            }
+                directMatch ?: (null to null)
+            } ?: (directMatch ?: (null to null))
         } catch (_: Exception) {
-            null
+            directMatch ?: (null to null)
         }
+    }
+
+    private fun loadContactPhoto(number: String, photoUriStr: String?): Bitmap? {
+        if (number.isBlank() || photoUriStr.isNullOrBlank()) return null
+        if (contactPhotoCache.containsKey(number)) {
+            return contactPhotoCache[number]
+        }
+        val decoded = runCatching {
+            val uri = Uri.parse(photoUriStr)
+            contentResolver.openInputStream(uri)?.use { stream ->
+                val raw = BitmapFactory.decodeStream(stream) ?: return@use null
+                val maxDim = 256
+                if (raw.width > maxDim || raw.height > maxDim) {
+                    val scale = maxDim.toFloat() / maxOf(raw.width, raw.height).toFloat()
+                    val w = (raw.width * scale).toInt().coerceAtLeast(1)
+                    val h = (raw.height * scale).toInt().coerceAtLeast(1)
+                    Bitmap.createScaledBitmap(raw, w, h, true).also {
+                        if (it !== raw) raw.recycle()
+                    }
+                } else {
+                    raw
+                }
+            }
+        }.getOrNull()
+        contactPhotoCache[number] = decoded
+        return decoded
     }
 
     override fun onDestroy() {

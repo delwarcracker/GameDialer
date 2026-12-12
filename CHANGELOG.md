@@ -1,5 +1,10 @@
 # GameDialer Changelog
 
+## v2.8 (Build 19)
+- **Incoming Call Contact Photo (Full-Screen & Banner):** Displays saved contact photo inside the ring-bordered avatar circle on Full-Screen calls, as a small circular avatar on the left of the Game Mode Floating Banner, and in incoming CallStyle notifications.
+- **Grouped Call History with Count `(N)`:** Multiple calls from the same number now combine into a single clean row with the repeat count in brackets next to the caller name/number (e.g., `Home Minister (5)`).
+- **Silence Incoming Call via Volume or Power Button:** Pressing Volume Up, Volume Down, or the Power button during an incoming call immediately silences both ringtone and vibration across Ring, Vibrate, and Silent modes (`InCallService.onSilenceRinger()`, `InCallActivity.dispatchKeyEvent()`, plus `VOLUME_CHANGED` / `SCREEN_OFF` listeners).
+
 ## v2.7 (Build 18)
 - **Non-Root Call Recording Crash Fix (iQOO 9 / Vivo / Android 14–15):** Skipped unnecessary `startForeground(PHONE_CALL | MICROPHONE)` promotion on non-rooted devices (`!hasCaptureAudioOutput`), skipped restricted `VOICE_CALL` source on non-rooted devices, and guarded `MediaRecorder(useContext)` creation cleanly inside `try/catch(Throwable)`.
 - **Rooted Devices Preserved 100%:** Rooted KernelSU/Magisk priv-app installations continue using privileged `startForeground` + `VOICE_CALL` internal 2-way recording unchanged.

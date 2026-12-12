@@ -116,6 +116,22 @@ data class RecentCallItem(
     val durationSec: Long = 0L
 )
 
+private data class GroupedRecentCall(
+    val primary: RecentCallItem,
+    val items: List<RecentCallItem>
+) {
+    val count: Int get() = items.size
+}
+
+private fun callLogGroupKey(number: String): String {
+    val digits = number.filter(Char::isDigit)
+    return when {
+        digits.length >= 10 -> digits.takeLast(10)
+        digits.isNotBlank() -> digits
+        else -> number.trim().lowercase()
+    }
+}
+
 data class ContactItem(
     val name: String,
     val number: String
@@ -207,13 +223,20 @@ fun CallsAndKeypadTab(
     var searchOpen by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
 
-    val filteredRecents = remember(recents, filterIndex, searchQuery) {
-        recents.filter { item ->
+    val groupedRecents = remember(recents, filterIndex, searchQuery) {
+        val grouped = LinkedHashMap<String, MutableList<RecentCallItem>>()
+        for (item in recents) {
             val passFilter = filterIndex == 0 || item.type == CallLog.Calls.MISSED_TYPE
             val passSearch = searchQuery.isBlank() ||
                 item.number.contains(searchQuery, ignoreCase = true) ||
                 (item.name?.contains(searchQuery, ignoreCase = true) == true)
-            passFilter && passSearch
+            if (passFilter && passSearch) {
+                val key = callLogGroupKey(item.number)
+                grouped.getOrPut(key) { mutableListOf() }.add(item)
+            }
+        }
+        grouped.values.map { list ->
+            GroupedRecentCall(primary = list.first(), items = list)
         }
     }
 
@@ -505,7 +528,7 @@ fun CallsAndKeypadTab(
                         bottom = if (isKeypadOpen) 390.dp else 96.dp
                     )
                 ) {
-                    if (filteredRecents.isEmpty()) {
+                    if (groupedRecents.isEmpty()) {
                         item {
                             Text(
                                 text = "No calls yet",
@@ -514,9 +537,23 @@ fun CallsAndKeypadTab(
                             )
                         }
                     } else {
-                        items(filteredRecents) { item ->
+                        items(groupedRecents, key = { callLogGroupKey(it.primary.number) + "_" + it.primary.dateMillis }) { group ->
+                            val item = group.primary
                             val isMissed = item.type == CallLog.Calls.MISSED_TYPE
                             val displayName = item.name?.takeIf { it.isNotBlank() } ?: item.number
+                            val matchedRecordingItem = group.items.firstOrNull { call ->
+                                recordings.any { rec ->
+                                    CallRecorderManager.matchesCall(
+                                        rec,
+                                        call.number,
+                                        call.name,
+                                        call.dateMillis,
+                                        call.durationSec
+                                    )
+                                }
+                            }
+                            val hasRecording = matchedRecordingItem != null
+                            val detailTarget = matchedRecordingItem ?: item
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -544,15 +581,28 @@ fun CallsAndKeypadTab(
                                 }
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = displayName,
-                                        style = MaterialTheme.typography.titleMedium.copy(
-                                            color = if (isMissed) OneColors.Red else Color.White,
-                                            fontWeight = FontWeight.Medium
-                                        ),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = displayName,
+                                            style = MaterialTheme.typography.titleMedium.copy(
+                                                color = if (isMissed) OneColors.Red else Color.White,
+                                                fontWeight = FontWeight.Medium
+                                            ),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f, fill = false)
+                                        )
+                                        if (group.count > 1) {
+                                            Text(
+                                                text = " (${group.count})",
+                                                style = MaterialTheme.typography.titleMedium.copy(
+                                                    color = if (isMissed) OneColors.Red else Color(0xFF9CA3AF),
+                                                    fontWeight = FontWeight.SemiBold
+                                                ),
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         val dirIcon = when (item.type) {
                                             CallLog.Calls.MISSED_TYPE -> Icons.AutoMirrored.Rounded.CallMissed
@@ -589,15 +639,6 @@ fun CallsAndKeypadTab(
                                     ).toString(),
                                     style = MaterialTheme.typography.bodySmall.copy(color = OneColors.TextSecondary)
                                 )
-                                val hasRecording = recordings.any { rec ->
-                                    CallRecorderManager.matchesCall(
-                                        rec,
-                                        item.number,
-                                        item.name,
-                                        item.dateMillis,
-                                        item.durationSec
-                                    )
-                                }
                                 if (hasRecording) {
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Box(
@@ -605,7 +646,7 @@ fun CallsAndKeypadTab(
                                             .size(20.dp)
                                             .clip(CircleShape)
                                             .background(OneColors.Red.copy(alpha = 0.22f))
-                                            .clickable { onOpenCallDetail(item) },
+                                            .clickable { onOpenCallDetail(detailTarget) },
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
@@ -621,7 +662,7 @@ fun CallsAndKeypadTab(
                                     modifier = Modifier
                                         .size(36.dp)
                                         .clip(CircleShape)
-                                        .clickable { onOpenCallDetail(item) },
+                                        .clickable { onOpenCallDetail(detailTarget) },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -1375,7 +1416,7 @@ fun RecordingsTab(
                         subtitle = if (hasCaptureAudioOutput) {
                             "Granted — direct internal 2-way recording active like Google Dialer"
                         } else {
-                            "Rooted devices only: flash Download/GameDialer-v2.7-KernelSU.zip"
+                            "Rooted devices only: flash Download/GameDialer-v2.8-KernelSU.zip"
                         },
                         granted = hasCaptureAudioOutput,
                         actionLabel = "Path",
@@ -1618,7 +1659,7 @@ fun GameModeAndPermissionsTab(
 
     if (showAboutDialog) {
         AboutCreatorDialog(
-            versionName = "2.7",
+            versionName = "2.8",
             onDismiss = { showAboutDialog = false }
         )
     }
@@ -2152,7 +2193,7 @@ fun GameModeAndPermissionsTab(
                         subtitle = if (permissionStatus.hasCaptureAudioOutput) {
                             "CAPTURE_AUDIO_OUTPUT granted — internal 2-way recording active"
                         } else {
-                            "Rooted devices only: flash Download/GameDialer-v2.7-KernelSU.zip"
+                            "Rooted devices only: flash Download/GameDialer-v2.8-KernelSU.zip"
                         },
                         granted = permissionStatus.hasCaptureAudioOutput,
                         actionLabel = "App Info",
@@ -2384,7 +2425,7 @@ fun GameModeAndPermissionsTab(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "About GameDialer v2.7",
+                            text = "About GameDialer v2.8",
                             style = MaterialTheme.typography.titleSmall.copy(
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold

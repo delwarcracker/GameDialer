@@ -1,5 +1,6 @@
 package com.gamedialer.app.telecom
 
+import android.graphics.Bitmap
 import android.telecom.Call
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +21,8 @@ data class CallUiState(
     val hasMultipleCalls: Boolean = false,
     val canHold: Boolean = true,
     val canMerge: Boolean = false,
-    val waitingCallTitle: String? = null
+    val waitingCallTitle: String? = null,
+    val callerPhoto: Bitmap? = null
 )
 
 object CallStateStore {
@@ -57,6 +59,7 @@ object CallStateStore {
 interface CallController {
     fun answerCall()
     fun rejectOrDisconnect()
+    fun silenceRinger() {}
     fun toggleMute()
     fun toggleSpeaker()
     fun showBanner() {}

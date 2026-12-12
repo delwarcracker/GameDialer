@@ -1,7 +1,7 @@
 id=gamedialer_privapp
 name=GameDialer Privileged (Root Call Recorder)
-version=v2.7
-versionCode=18
+version=v2.8
+versionCode=19
 author=Delwar Hussain (@delwarcracker)
-description=Root Only (KernelSU/Magisk): Installs GameDialer v2.7 into /system/priv-app for 2-way VOICE_CALL recording, while keeping full Non-Root Call Recording + iQOO/Vivo incoming call crash fixes.
+description=Root Only (KernelSU/Magisk): Installs GameDialer v2.8 into /system/priv-app with Grouped Call History Counts (N), Volume/Power Ringer Silence, Non-Root Recording Fix, and 2-way VOICE_CALL recording.
 updateJson=https://raw.githubusercontent.com/delwarcracker/GameDialer/main/module_update.json

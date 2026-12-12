@@ -6,6 +6,7 @@ import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
 import android.telecom.Call
+import android.view.KeyEvent
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -14,6 +15,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,7 +70,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -87,6 +91,27 @@ import kotlinx.coroutines.delay
  * Merge, DTMF Keypad, Mute, Loudspeaker, and Quick SMS Reply.
  */
 class InCallActivity : ComponentActivity() {
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val currentState = CallStateStore.callState.value?.state
+        if (currentState == Call.STATE_RINGING) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_VOLUME_DOWN,
+                KeyEvent.KEYCODE_VOLUME_UP -> {
+                    if (event.action == KeyEvent.ACTION_DOWN) {
+                        CallStateStore.controller?.silenceRinger()
+                    }
+                    return true
+                }
+                KeyEvent.KEYCODE_POWER -> {
+                    if (event.action == KeyEvent.ACTION_DOWN) {
+                        CallStateStore.controller?.silenceRinger()
+                    }
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -390,13 +415,22 @@ class InCallActivity : ComponentActivity() {
                                         ),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(
-                                        text = initials,
-                                        style = MaterialTheme.typography.headlineLarge.copy(
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold
+                                    if (call.callerPhoto != null) {
+                                        Image(
+                                            bitmap = call.callerPhoto.asImageBitmap(),
+                                            contentDescription = primaryDisplay,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
                                         )
-                                    )
+                                    } else {
+                                        Text(
+                                            text = initials,
+                                            style = MaterialTheme.typography.headlineLarge.copy(
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        )
+                                    }
                                 }
                                 Spacer(modifier = Modifier.height(22.dp))
                                 Text(
@@ -514,13 +548,22 @@ class InCallActivity : ComponentActivity() {
                                             ),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text(
-                                            text = initials,
-                                            style = MaterialTheme.typography.headlineSmall.copy(
-                                                color = Color.White,
-                                                fontWeight = FontWeight.Bold
+                                        if (call.callerPhoto != null) {
+                                            Image(
+                                                bitmap = call.callerPhoto.asImageBitmap(),
+                                                contentDescription = primaryDisplay,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier.fillMaxSize()
                                             )
-                                        )
+                                        } else {
+                                            Text(
+                                                text = initials,
+                                                style = MaterialTheme.typography.headlineSmall.copy(
+                                                    color = Color.White,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            )
+                                        }
                                     }
                                 }
                             }

@@ -1,8 +1,15 @@
 package com.gamedialer.app.telecom
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
@@ -35,6 +42,7 @@ class FloatingCallBannerManager(private val context: Context) {
     private var subStatusText: TextView? = null
     private var badgeText: TextView? = null
     private var statusDot: View? = null
+    private var callerPhotoView: ImageView? = null
     private var pillTimerText: TextView? = null
 
     private var muteButton: ImageButton? = null
@@ -85,6 +93,7 @@ class FloatingCallBannerManager(private val context: Context) {
             rootView = null
             expandedCard = null
             minimizedPill = null
+            callerPhotoView = null
         }
     }
 
@@ -113,6 +122,21 @@ class FloatingCallBannerManager(private val context: Context) {
         statusDot = dot
         topRow.addView(dot, LinearLayout.LayoutParams(dp(9), dp(9)).apply {
             marginEnd = dp(8)
+        })
+
+        val photoIv = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            visibility = View.GONE
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#26FFFFFF"))
+                setStroke(dp(1), Color.parseColor("#80FFFFFF"))
+            }
+            setPadding(dp(1), dp(1), dp(1), dp(1))
+        }
+        callerPhotoView = photoIv
+        topRow.addView(photoIv, LinearLayout.LayoutParams(dp(36), dp(36)).apply {
+            marginEnd = dp(9)
         })
 
         val textCol = LinearLayout(context).apply {
@@ -358,6 +382,15 @@ class FloatingCallBannerManager(private val context: Context) {
         }
         (statusDot?.background as? GradientDrawable)?.setColor(dotColor)
 
+        val photoBmp = state.callerPhoto
+        if (photoBmp != null) {
+            callerPhotoView?.setImageBitmap(toCircularBitmap(photoBmp))
+            callerPhotoView?.visibility = View.VISIBLE
+        } else {
+            callerPhotoView?.setImageDrawable(null)
+            callerPhotoView?.visibility = View.GONE
+        }
+
         val isRinging = state.state == Call.STATE_RINGING
         answerButton?.visibility = if (isRinging) View.VISIBLE else View.GONE
 
@@ -452,6 +485,21 @@ class FloatingCallBannerManager(private val context: Context) {
             setColor(bgColor)
             setStroke(dp(1), strokeColor)
         }
+    }
+
+    private fun toCircularBitmap(src: Bitmap): Bitmap {
+        val size = minOf(src.width, src.height).coerceAtLeast(1)
+        val left = (src.width - size) / 2
+        val top = (src.height - size) / 2
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val rect = Rect(left, top, left + size, top + size)
+        val dst = RectF(0f, 0f, size.toFloat(), size.toFloat())
+        canvas.drawOval(dst, paint)
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(src, rect, dst, paint)
+        return out
     }
 
     private fun dp(value: Int): Int =

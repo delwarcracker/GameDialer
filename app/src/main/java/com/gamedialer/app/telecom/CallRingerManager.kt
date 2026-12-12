@@ -10,6 +10,7 @@ import android.media.AudioManager
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.os.Build
+import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -19,9 +20,15 @@ import androidx.core.content.ContextCompat
 
 /**
  * Plays incoming call ringtone and/or vibration strictly according to the device's
- * current ringer mode (Normal, Vibrate, Silent) and Do Not Disturb state.
+ * current ringer mode (Normal, Vibrate, Silent) and Do Not Disturb state, and
+ * immediately silences both sound and vibration when the user presses Volume/Power.
  */
 class CallRingerManager(private val context: Context) {
+
+    companion object {
+        private const val ACTION_VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
+        private const val INITIAL_STICKY_IGNORE_MS = 400L
+    }
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val notificationManager =
@@ -29,17 +36,30 @@ class CallRingerManager(private val context: Context) {
 
     private var activeRingtone: Ringtone? = null
     private var isRinging = false
+    private var silencedByUser = false
+    private var ringStartElapsedMs = 0L
     private var receiverRegistered = false
 
-    private val ringerModeReceiver = object : BroadcastReceiver() {
+    private val ringerControlReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
-            if (isRinging && intent.action == AudioManager.RINGER_MODE_CHANGED_ACTION) {
-                applyCurrentRingerMode()
+            if (!isRinging || silencedByUser) return
+            // Ignore sticky broadcasts emitted immediately when registering the receiver.
+            if (SystemClock.elapsedRealtime() - ringStartElapsedMs < INITIAL_STICKY_IGNORE_MS) {
+                return
+            }
+            when (intent.action) {
+                AudioManager.RINGER_MODE_CHANGED_ACTION,
+                ACTION_VOLUME_CHANGED,
+                Intent.ACTION_SCREEN_OFF -> {
+                    silenceByUser()
+                }
             }
         }
     }
 
     fun startRinging() {
+        silencedByUser = false
+        ringStartElapsedMs = SystemClock.elapsedRealtime()
         if (!isRinging) {
             isRinging = true
             registerReceiverIfNeeded()
@@ -47,15 +67,22 @@ class CallRingerManager(private val context: Context) {
         applyCurrentRingerMode()
     }
 
+    fun silenceByUser() {
+        if (!isRinging) return
+        silencedByUser = true
+        stopAudioAndVibration()
+    }
+
     fun stopRinging() {
         isRinging = false
+        silencedByUser = false
         unregisterReceiverIfNeeded()
         stopAudioAndVibration()
     }
 
     private fun applyCurrentRingerMode() {
         stopAudioAndVibration()
-        if (!isRinging) return
+        if (!isRinging || silencedByUser) return
 
         try {
             val filter = notificationManager.currentInterruptionFilter
@@ -161,10 +188,15 @@ class CallRingerManager(private val context: Context) {
     private fun registerReceiverIfNeeded() {
         if (receiverRegistered) return
         try {
+            val filter = IntentFilter().apply {
+                addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
+                addAction(ACTION_VOLUME_CHANGED)
+                addAction(Intent.ACTION_SCREEN_OFF)
+            }
             ContextCompat.registerReceiver(
                 context,
-                ringerModeReceiver,
-                IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION),
+                ringerControlReceiver,
+                filter,
                 ContextCompat.RECEIVER_EXPORTED
             )
             receiverRegistered = true
@@ -175,7 +207,7 @@ class CallRingerManager(private val context: Context) {
     private fun unregisterReceiverIfNeeded() {
         if (!receiverRegistered) return
         try {
-            context.unregisterReceiver(ringerModeReceiver)
+            context.unregisterReceiver(ringerControlReceiver)
         } catch (_: Exception) {
         }
         receiverRegistered = false

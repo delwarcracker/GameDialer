@@ -675,7 +675,7 @@ class MainActivity : ComponentActivity() {
                                 onShowKernelSuInfo = {
                                     Toast.makeText(
                                         this@MainActivity,
-                                        "Rooted only: flash /Download/GameDialer-v2.7-KernelSU.zip in KernelSU/Magisk & reboot",
+                                        "Rooted only: flash /Download/GameDialer-v2.8-KernelSU.zip in KernelSU/Magisk & reboot",
                                         Toast.LENGTH_LONG
                                     ).show()
                                 },
@@ -962,7 +962,7 @@ class MainActivity : ComponentActivity() {
                 val typeIdx = cursor.getColumnIndex(CallLog.Calls.TYPE)
                 val dateIdx = cursor.getColumnIndex(CallLog.Calls.DATE)
                 val durIdx = cursor.getColumnIndex(CallLog.Calls.DURATION)
-                while (cursor.moveToNext() && results.size < 500) {
+                while (cursor.moveToNext() && results.size < 1000) {
                     val number = cursor.getString(numIdx).orEmpty()
                     if (number.isNotBlank()) {
                         val digits = number.filter(Char::isDigit)
