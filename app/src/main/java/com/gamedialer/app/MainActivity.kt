@@ -145,6 +145,8 @@ class MainActivity : ComponentActivity() {
                 var showGoogleSyncDialog by remember { mutableStateOf(false) }
                 var deviceGoogleAccounts by remember { mutableStateOf<List<String>>(emptyList()) }
                 var availableUpdateDialog by remember { mutableStateOf<AppUpdateCheckResult?>(null) }
+                var dismissedUpdateVersion by remember { mutableStateOf<String?>(null) }
+                var lastUpdateCheckAtMs by remember { mutableStateOf(0L) }
 
                 val settings by GameModePrefs.settings.collectAsState()
                 LaunchedEffect(settings.themeStyle) {
@@ -251,6 +253,19 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                fun triggerAutoUpdateCheck(force: Boolean = false) {
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (!force && now - lastUpdateCheckAtMs < 30_000L) return
+                    lastUpdateCheckAtMs = now
+                    uiScope.launch {
+                        val (curCode, curName) = AppUpdateChecker.getCurrentVersionInfo(this@MainActivity)
+                        val res = AppUpdateChecker.checkForUpdate(this@MainActivity, curCode, curName)
+                        if (res.isUpdateAvailable && res.latestVersionName != dismissedUpdateVersion) {
+                            availableUpdateDialog = res
+                        }
+                    }
+                }
+
                 val lifecycleOwner = LocalLifecycleOwner.current
                 DisposableEffect(lifecycleOwner) {
                     val observer = LifecycleEventObserver { _, event ->
@@ -259,6 +274,7 @@ class MainActivity : ComponentActivity() {
                             val updated = checkPermissionsStatus()
                             permissionStatus = updated
                             reloadDeviceData(updated)
+                            triggerAutoUpdateCheck(force = false)
                         }
                     }
                     lifecycleOwner.lifecycle.addObserver(observer)
@@ -268,11 +284,7 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(Unit) {
                     installedApps = GameModePrefs.getInstalledLaunchableApps(this@MainActivity)
                     reloadDeviceData(permissionStatus)
-                    val (curCode, curName) = AppUpdateChecker.getCurrentVersionInfo(this@MainActivity)
-                    val res = AppUpdateChecker.checkForUpdate(this@MainActivity, curCode, curName)
-                    if (res.isUpdateAvailable) {
-                        availableUpdateDialog = res
-                    }
+                    triggerAutoUpdateCheck(force = true)
                 }
 
                 val roleLauncher = rememberLauncherForActivityResult(
@@ -513,7 +525,10 @@ class MainActivity : ComponentActivity() {
                         updateResult = updateRes,
                         currentVersionCode = curCode,
                         currentVersionName = curName,
-                        onDismiss = { availableUpdateDialog = null }
+                        onDismiss = {
+                            dismissedUpdateVersion = updateRes.latestVersionName
+                            availableUpdateDialog = null
+                        }
                     )
                 }
 

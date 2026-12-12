@@ -35,6 +35,8 @@ object AppUpdateChecker {
     const val GITHUB_LATEST_RELEASE_URL = "https://github.com/delwarcracker/GameDialer/releases/latest"
     const val DEFAULT_UPDATE_URL =
         "https://raw.githubusercontent.com/delwarcracker/GameDialer/main/update.json"
+    private const val GITHUB_API_UPDATE_URL =
+        "https://api.github.com/repos/delwarcracker/GameDialer/contents/update.json?ref=main"
 
     fun getCurrentVersionInfo(context: Context): Pair<Int, String> {
         val pkgInfo = runCatching {
@@ -49,7 +51,7 @@ object AppUpdateChecker {
             }
         }.getOrNull()
         val name = pkgInfo?.versionName ?: "2.9"
-        val code = if (pkgInfo == null) 15
+        val code = if (pkgInfo == null) 20
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pkgInfo.longVersionCode.toInt()
         else @Suppress("DEPRECATION") pkgInfo.versionCode
         return code to name
@@ -61,47 +63,94 @@ object AppUpdateChecker {
         currentVersionName: String
     ): AppUpdateCheckResult = withContext(Dispatchers.IO) {
         try {
-            val conn = openFollowingRedirects(DEFAULT_UPDATE_URL, accept = "application/json")
-            val code = conn.responseCode
-            if (code !in 200..299) {
-                conn.disconnect()
-                return@withContext AppUpdateCheckResult(
+            // 1. Check /releases/latest redirect (Cache-Control: no-cache) so new releases are detected immediately
+            val latestTag = fetchLatestReleaseTag()
+            val candidateUrls = buildList {
+                if (!latestTag.isNullOrBlank()) {
+                    add("https://raw.githubusercontent.com/delwarcracker/GameDialer/$latestTag/update.json" to "application/json")
+                }
+                add(GITHUB_API_UPDATE_URL to "application/vnd.github.raw+json")
+                add(DEFAULT_UPDATE_URL to "application/json")
+            }
+
+            var bestResult: AppUpdateCheckResult? = null
+            var bestCode = -1
+            var lastHttpError: String? = null
+
+            for ((url, acceptHeader) in candidateUrls) {
+                val fetched = runCatching {
+                    fetchUpdateJson(url, acceptHeader)
+                }.onFailure { err ->
+                    lastHttpError = err.localizedMessage
+                }.getOrNull() ?: continue
+
+                if (fetched.httpCode !in 200..299 || fetched.json == null) {
+                    lastHttpError = "HTTP ${fetched.httpCode}"
+                    continue
+                }
+
+                val json = fetched.json
+                val remoteCode = json.optInt("versionCode", -1)
+                val remoteName = json.optString("versionName", "").ifBlank { null }
+                val apkDl = json.optString("apkUrl", json.optString("downloadUrl", "")).ifBlank { null }
+                val zipDl = json.optString("kernelsuZipUrl", "").ifBlank { null }
+                val pageUrl = json.optString("releasePageUrl", GITHUB_LATEST_RELEASE_URL).ifBlank {
+                    GITHUB_LATEST_RELEASE_URL
+                }
+                val notes = json.optString("notes", "").ifBlank { null }
+
+                val isNewerByCode = remoteCode > currentVersionCode
+                val isNewerByName = remoteName != null && compareVersionNames(remoteName, currentVersionName) > 0
+                val isNewer = isNewerByCode || isNewerByName
+                val verLabel = remoteName ?: "Build $remoteCode"
+                val msg = if (isNewer) {
+                    val noteSuffix = if (notes != null) "\n$notes" else ""
+                    "New update available: v$verLabel$noteSuffix"
+                } else {
+                    "You are on the latest version (v$currentVersionName • Build $currentVersionCode)."
+                }
+
+                val parsed = AppUpdateCheckResult(
                     isConfigured = true,
-                    releasePageUrl = GITHUB_LATEST_RELEASE_URL,
-                    message = "Update check failed (HTTP $code)."
+                    isUpdateAvailable = isNewer,
+                    latestVersionName = verLabel,
+                    apkUrl = apkDl,
+                    kernelsuZipUrl = zipDl,
+                    releasePageUrl = pageUrl,
+                    notes = notes,
+                    message = msg
                 )
-            }
-            val body = conn.inputStream.bufferedReader().use { it.readText() }.trim()
-            conn.disconnect()
 
-            val json = JSONObject(body)
-            val remoteCode = json.optInt("versionCode", -1)
-            val remoteName = json.optString("versionName", "").ifBlank { null }
-            val apkDl = json.optString("apkUrl", json.optString("downloadUrl", "")).ifBlank { null }
-            val zipDl = json.optString("kernelsuZipUrl", "").ifBlank { null }
-            val pageUrl = json.optString("releasePageUrl", GITHUB_LATEST_RELEASE_URL).ifBlank {
-                GITHUB_LATEST_RELEASE_URL
-            }
-            val notes = json.optString("notes", "").ifBlank { null }
-
-            val isNewer = remoteCode > currentVersionCode
-            val verLabel = remoteName ?: "Build $remoteCode"
-            val msg = if (isNewer) {
-                val noteSuffix = if (notes != null) "\n$notes" else ""
-                "New update available: v$verLabel$noteSuffix"
-            } else {
-                "You are on the latest version (v$currentVersionName • Build $currentVersionCode)."
+                if (isNewer) {
+                    return@withContext parsed
+                }
+                if (bestResult == null || remoteCode > bestCode) {
+                    bestResult = parsed
+                    bestCode = remoteCode
+                }
             }
 
-            AppUpdateCheckResult(
+            // Fallback: if /releases/latest already points to a newer tag even before update.json propagates
+            if (!latestTag.isNullOrBlank()) {
+                val tagVersion = latestTag.removePrefix("v").removePrefix("V")
+                if (compareVersionNames(tagVersion, currentVersionName) > 0) {
+                    return@withContext AppUpdateCheckResult(
+                        isConfigured = true,
+                        isUpdateAvailable = true,
+                        latestVersionName = tagVersion,
+                        apkUrl = "https://github.com/delwarcracker/GameDialer/releases/download/$latestTag/GameDialer-$latestTag-release.apk",
+                        kernelsuZipUrl = "https://github.com/delwarcracker/GameDialer/releases/download/$latestTag/GameDialer-$latestTag-KernelSU.zip",
+                        releasePageUrl = "https://github.com/delwarcracker/GameDialer/releases/tag/$latestTag",
+                        notes = "New GitHub release $latestTag is live.",
+                        message = "New update available: v$tagVersion"
+                    )
+                }
+            }
+
+            bestResult ?: AppUpdateCheckResult(
                 isConfigured = true,
-                isUpdateAvailable = isNewer,
-                latestVersionName = verLabel,
-                apkUrl = apkDl,
-                kernelsuZipUrl = zipDl,
-                releasePageUrl = pageUrl,
-                notes = notes,
-                message = msg
+                releasePageUrl = GITHUB_LATEST_RELEASE_URL,
+                message = "Update check failed (${lastHttpError ?: "Unable to connect"})."
             )
         } catch (e: Exception) {
             AppUpdateCheckResult(
@@ -110,6 +159,69 @@ object AppUpdateChecker {
                 message = "Update check error: ${e.localizedMessage ?: "Unable to connect"}"
             )
         }
+    }
+
+    private data class JsonFetchResult(
+        val httpCode: Int,
+        val json: JSONObject?
+    )
+
+    private fun fetchLatestReleaseTag(): String? = runCatching {
+        val conn = (URL(GITHUB_LATEST_RELEASE_URL).openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false
+            useCaches = false
+            defaultUseCaches = false
+            requestMethod = "GET"
+            connectTimeout = 10_000
+            readTimeout = 15_000
+            setRequestProperty("User-Agent", "GameDialer-Updater")
+            setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
+            setRequestProperty("Pragma", "no-cache")
+        }
+        try {
+            val code = conn.responseCode
+            val location = conn.getHeaderField("Location").orEmpty()
+            if (code in 300..399 && location.contains("/releases/tag/")) {
+                location.substringAfterLast("/releases/tag/").substringBefore('?').trim().ifBlank { null }
+            } else {
+                null
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }.getOrNull()
+
+    private fun fetchUpdateJson(urlString: String, acceptHeader: String): JsonFetchResult {
+        val conn = openFollowingRedirects(urlString, accept = acceptHeader)
+        return try {
+            val code = conn.responseCode
+            if (code !in 200..299) {
+                JsonFetchResult(code, null)
+            } else {
+                val body = conn.inputStream.bufferedReader().use { it.readText() }.trim()
+                JsonFetchResult(code, JSONObject(body))
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun compareVersionNames(remote: String, current: String): Int {
+        val rParts = remote.trim().removePrefix("v").removePrefix("V")
+            .split(Regex("[^0-9]+"))
+            .filter { it.isNotEmpty() }
+            .map { it.toIntOrNull() ?: 0 }
+        val cParts = current.trim().removePrefix("v").removePrefix("V")
+            .split(Regex("[^0-9]+"))
+            .filter { it.isNotEmpty() }
+            .map { it.toIntOrNull() ?: 0 }
+        val maxLen = maxOf(rParts.size, cParts.size)
+        for (i in 0 until maxLen) {
+            val r = rParts.getOrElse(i) { 0 }
+            val c = cParts.getOrElse(i) { 0 }
+            if (r != c) return r.compareTo(c)
+        }
+        return 0
     }
 
     suspend fun downloadToDownloadsFolder(
@@ -233,10 +345,14 @@ object AppUpdateChecker {
         for (hop in 0 until 6) {
             val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false
+                useCaches = false
+                defaultUseCaches = false
                 requestMethod = "GET"
                 connectTimeout = 15_000
                 readTimeout = 30_000
                 setRequestProperty("User-Agent", "GameDialer-Updater")
+                setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
+                setRequestProperty("Pragma", "no-cache")
                 if (accept != null) setRequestProperty("Accept", accept)
             }
             val code = conn.responseCode
