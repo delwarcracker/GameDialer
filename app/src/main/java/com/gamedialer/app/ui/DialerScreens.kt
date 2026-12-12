@@ -1,11 +1,13 @@
 package com.gamedialer.app.ui
 
+import android.graphics.Bitmap
 import android.provider.CallLog
 import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,6 +72,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -82,8 +85,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -104,8 +109,14 @@ import com.gamedialer.app.gamemode.GameModeSettings
 import com.gamedialer.app.gamemode.InstalledAppInfo
 import com.gamedialer.app.gamemode.RecordAudioSource
 import com.gamedialer.app.telecom.CallRecorderManager
+import com.gamedialer.app.telecom.ContactPhotoHelper
 import com.gamedialer.app.telecom.RecordedCallFile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.math.abs
 
 data class RecentCallItem(
@@ -113,7 +124,9 @@ data class RecentCallItem(
     val number: String,
     val type: Int,
     val dateMillis: Long,
-    val durationSec: Long = 0L
+    val durationSec: Long = 0L,
+    val photoUri: String? = null,
+    val contactId: Long = 0L
 )
 
 private data class GroupedRecentCall(
@@ -132,9 +145,32 @@ private fun callLogGroupKey(number: String): String {
     }
 }
 
+private fun formatShortDuration(sec: Long): String {
+    if (sec <= 0L) return ""
+    val h = sec / 3600L
+    val m = (sec % 3600L) / 60L
+    val s = sec % 60L
+    return when {
+        h > 0L -> "${h}h ${m}m"
+        m > 0L -> "${m}m ${s}s"
+        else -> "${s}s"
+    }
+}
+
+private fun formatCallTimestamp(dateMillis: Long): String {
+    if (dateMillis <= 0L) return ""
+    return if (DateUtils.isToday(dateMillis)) {
+        SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(dateMillis))
+    } else {
+        SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(dateMillis))
+    }
+}
+
 data class ContactItem(
     val name: String,
-    val number: String
+    val number: String,
+    val photoUri: String? = null,
+    val contactId: Long = 0L
 )
 
 data class PermissionStatus(
@@ -246,12 +282,12 @@ fun CallsAndKeypadTab(
         } else {
             val fromContacts = contacts
                 .filter { matchesT9(it.name, it.number, number) }
-                .map { ContactItem(it.name, it.number) }
+                .map { ContactItem(it.name, it.number, it.photoUri, it.contactId) }
             val seenNumbers = fromContacts.map { it.number.filter(Char::isDigit) }.toHashSet()
             val fromRecents = recents
                 .filter { matchesT9(it.name.orEmpty(), it.number, number) }
                 .filter { seenNumbers.add(it.number.filter(Char::isDigit)) }
-                .map { ContactItem(it.name ?: it.number, it.number) }
+                .map { ContactItem(it.name ?: it.number, it.number, it.photoUri, it.contactId) }
             (fromContacts + fromRecents).take(25)
         }
     }
@@ -425,7 +461,12 @@ fun CallsAndKeypadTab(
                                     .padding(vertical = 10.dp, horizontal = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                AvatarCircle(name = match.name)
+                                AvatarCircle(
+                                    name = match.name,
+                                    photoUri = match.photoUri,
+                                    contactId = match.contactId,
+                                    number = match.number
+                                )
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
@@ -561,23 +602,21 @@ fun CallsAndKeypadTab(
                                     .padding(vertical = 11.dp, horizontal = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                if (item.name != null) {
-                                    AvatarCircle(name = item.name)
+                                if (item.name != null || !item.photoUri.isNullOrBlank() || item.contactId > 0L) {
+                                    AvatarCircle(
+                                        name = item.name ?: item.number,
+                                        photoUri = item.photoUri,
+                                        contactId = item.contactId,
+                                        number = item.number
+                                    )
                                 } else {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(42.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(0xFF27272C)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Person,
-                                            contentDescription = null,
-                                            tint = Color(0xFF9CA3AF),
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
+                                    AvatarCircle(
+                                        name = "",
+                                        photoUri = null,
+                                        contactId = 0L,
+                                        number = item.number,
+                                        showPersonIconFallback = true
+                                    )
                                 }
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
@@ -616,12 +655,15 @@ fun CallsAndKeypadTab(
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Spacer(modifier = Modifier.width(5.dp))
+                                        val baseSub = if (item.name != null) item.number else when (item.type) {
+                                            CallLog.Calls.OUTGOING_TYPE -> "Outgoing"
+                                            CallLog.Calls.MISSED_TYPE -> "Missed"
+                                            else -> "Incoming"
+                                        }
+                                        val durPart = formatShortDuration(item.durationSec)
+                                        val subLine = if (durPart.isNotEmpty()) "$baseSub • $durPart" else baseSub
                                         Text(
-                                            text = if (item.name != null) item.number else when (item.type) {
-                                                CallLog.Calls.OUTGOING_TYPE -> "Outgoing call"
-                                                CallLog.Calls.MISSED_TYPE -> "Missed call"
-                                                else -> "Incoming call"
-                                            },
+                                            text = subLine,
                                             style = MaterialTheme.typography.bodySmall.copy(
                                                 color = OneColors.TextSecondary
                                             ),
@@ -630,15 +672,29 @@ fun CallsAndKeypadTab(
                                         )
                                     }
                                 }
-                                Text(
-                                    text = DateUtils.getRelativeTimeSpanString(
-                                        item.dateMillis,
-                                        System.currentTimeMillis(),
-                                        DateUtils.MINUTE_IN_MILLIS,
-                                        DateUtils.FORMAT_ABBREV_RELATIVE
-                                    ).toString(),
-                                    style = MaterialTheme.typography.bodySmall.copy(color = OneColors.TextSecondary)
-                                )
+                                Column(
+                                    horizontalAlignment = Alignment.End,
+                                    modifier = Modifier.padding(start = 6.dp)
+                                ) {
+                                    Text(
+                                        text = formatCallTimestamp(item.dateMillis),
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            color = Color(0xFFCBD5E1),
+                                            fontWeight = FontWeight.Medium
+                                        ),
+                                        maxLines = 1
+                                    )
+                                    Text(
+                                        text = DateUtils.getRelativeTimeSpanString(
+                                            item.dateMillis,
+                                            System.currentTimeMillis(),
+                                            DateUtils.MINUTE_IN_MILLIS,
+                                            DateUtils.FORMAT_ABBREV_RELATIVE
+                                        ).toString(),
+                                        style = MaterialTheme.typography.labelSmall.copy(color = OneColors.TextSecondary),
+                                        maxLines = 1
+                                    )
+                                }
                                 if (hasRecording) {
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Box(
@@ -1197,7 +1253,12 @@ fun ContactsTab(
                                         .padding(vertical = 9.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    AvatarCircle(name = contact.name)
+                                    AvatarCircle(
+                                        name = contact.name,
+                                        photoUri = contact.photoUri,
+                                        contactId = contact.contactId,
+                                        number = contact.number
+                                    )
                                     Spacer(modifier = Modifier.width(14.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
@@ -1416,7 +1477,7 @@ fun RecordingsTab(
                         subtitle = if (hasCaptureAudioOutput) {
                             "Granted — direct internal 2-way recording active like Google Dialer"
                         } else {
-                            "Rooted devices only: flash Download/GameDialer-v2.8-KernelSU.zip"
+                            "Rooted devices only: flash Download/GameDialer-v2.9-KernelSU.zip"
                         },
                         granted = hasCaptureAudioOutput,
                         actionLabel = "Path",
@@ -1659,7 +1720,7 @@ fun GameModeAndPermissionsTab(
 
     if (showAboutDialog) {
         AboutCreatorDialog(
-            versionName = "2.8",
+            versionName = "2.9",
             onDismiss = { showAboutDialog = false }
         )
     }
@@ -2193,7 +2254,7 @@ fun GameModeAndPermissionsTab(
                         subtitle = if (permissionStatus.hasCaptureAudioOutput) {
                             "CAPTURE_AUDIO_OUTPUT granted — internal 2-way recording active"
                         } else {
-                            "Rooted devices only: flash Download/GameDialer-v2.8-KernelSU.zip"
+                            "Rooted devices only: flash Download/GameDialer-v2.9-KernelSU.zip"
                         },
                         granted = permissionStatus.hasCaptureAudioOutput,
                         actionLabel = "App Info",
@@ -2425,7 +2486,7 @@ fun GameModeAndPermissionsTab(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "About GameDialer v2.8",
+                            text = "About GameDialer v2.9",
                             style = MaterialTheme.typography.titleSmall.copy(
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
@@ -2443,8 +2504,40 @@ fun GameModeAndPermissionsTab(
 }
 
 @Composable
-private fun AvatarCircle(name: String) {
-    val bg = avatarColorFor(name)
+private fun AvatarCircle(
+    name: String,
+    photoUri: String? = null,
+    contactId: Long = 0L,
+    number: String = "",
+    showPersonIconFallback: Boolean = false
+) {
+    val context = LocalContext.current
+    val initialCached = remember(photoUri, contactId, number) {
+        val key = when {
+            !photoUri.isNullOrBlank() -> "uri:$photoUri@128"
+            contactId > 0L -> "cid:$contactId@128"
+            number.isNotBlank() -> "num:${ContactPhotoHelper.normalizeTail(number).ifBlank { number }}@128"
+            else -> ""
+        }
+        ContactPhotoHelper.getCachedPhoto(key)
+    }
+    var photo by remember(photoUri, contactId, number) { mutableStateOf<Bitmap?>(initialCached) }
+
+    LaunchedEffect(photoUri, contactId, number) {
+        if (photo == null && (!photoUri.isNullOrBlank() || contactId > 0L || number.isNotBlank())) {
+            photo = withContext(Dispatchers.IO) {
+                ContactPhotoHelper.loadBitmap(
+                    context = context,
+                    photoUriStr = photoUri,
+                    contactId = contactId,
+                    number = number,
+                    maxDim = 128
+                )
+            }
+        }
+    }
+
+    val bg = if (showPersonIconFallback && photo == null) Color(0xFF27272C) else avatarColorFor(name.ifBlank { number })
     Box(
         modifier = Modifier
             .size(42.dp)
@@ -2452,13 +2545,30 @@ private fun AvatarCircle(name: String) {
             .background(bg),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = initialsFor(name),
-            style = MaterialTheme.typography.labelLarge.copy(
-                color = Color(0xFF0A0A0C),
-                fontWeight = FontWeight.Bold
+        val bmp = photo
+        if (bmp != null) {
+            Image(
+                bitmap = bmp.asImageBitmap(),
+                contentDescription = name.ifBlank { number },
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
             )
-        )
+        } else if (showPersonIconFallback) {
+            Icon(
+                imageVector = Icons.Rounded.Person,
+                contentDescription = null,
+                tint = Color(0xFF9CA3AF),
+                modifier = Modifier.size(22.dp)
+            )
+        } else {
+            Text(
+                text = initialsFor(name),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    color = Color(0xFF0A0A0C),
+                    fontWeight = FontWeight.Bold
+                )
+            )
+        }
     }
 }
 

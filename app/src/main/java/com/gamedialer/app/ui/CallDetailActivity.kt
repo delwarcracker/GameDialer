@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import android.media.MediaPlayer
 import android.net.Uri
@@ -17,6 +18,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +48,7 @@ import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Schedule
@@ -70,17 +73,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.gamedialer.app.telecom.CallRecorderManager
+import com.gamedialer.app.telecom.ContactPhotoHelper
 import com.gamedialer.app.telecom.RecordedCallFile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
+
+private data class CallLogHistoryEntry(
+    val id: Long,
+    val type: Int,
+    val dateMillis: Long,
+    val durationSec: Long
+)
 
 class CallDetailActivity : ComponentActivity() {
 
@@ -106,9 +121,13 @@ class CallDetailActivity : ComponentActivity() {
         val callType = intent.getIntExtra(EXTRA_TYPE, CallLog.Calls.INCOMING_TYPE)
         val dateMillis = intent.getLongExtra(EXTRA_DATE_MILLIS, 0L)
         val durationSec = intent.getLongExtra(EXTRA_DURATION_SEC, 0L)
+        val photoUriExtra = intent.getStringExtra(EXTRA_PHOTO_URI)?.takeIf { it.isNotBlank() }
+        val contactIdExtra = intent.getLongExtra(EXTRA_CONTACT_ID, 0L)
 
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
+                var callerPhoto by remember { mutableStateOf<Bitmap?>(null) }
+                var callHistory by remember { mutableStateOf<List<CallLogHistoryEntry>>(emptyList()) }
                 var matchedRecordings by remember {
                     mutableStateOf(
                         CallRecorderManager.findRecordingsForCall(
@@ -119,6 +138,25 @@ class CallDetailActivity : ComponentActivity() {
                             durationSec
                         )
                     )
+                }
+
+                LaunchedEffect(number, photoUriExtra, contactIdExtra) {
+                    val loadedPhoto = withContext(Dispatchers.IO) {
+                        ContactPhotoHelper.loadBitmap(
+                            context = this@CallDetailActivity,
+                            photoUriStr = photoUriExtra,
+                            contactId = contactIdExtra,
+                            number = number,
+                            maxDim = 256
+                        )
+                    }
+                    if (loadedPhoto != null) {
+                        callerPhoto = loadedPhoto
+                    }
+                    val loadedHistory = withContext(Dispatchers.IO) {
+                        loadCallHistoryForNumber(number)
+                    }
+                    callHistory = loadedHistory
                 }
                 var activeRecId by remember { mutableStateOf<String?>(null) }
                 var isPlaying by remember { mutableStateOf(false) }
@@ -242,18 +280,28 @@ class CallDetailActivity : ComponentActivity() {
                                     ) {
                                         Box(
                                             modifier = Modifier
-                                                .size(72.dp)
+                                                .size(82.dp)
                                                 .clip(CircleShape)
                                                 .background(avatarBg),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text(
-                                                text = initials,
-                                                style = MaterialTheme.typography.headlineSmall.copy(
-                                                    color = Color(0xFF0A0A0C),
-                                                    fontWeight = FontWeight.Bold
+                                            val bmp = callerPhoto
+                                            if (bmp != null) {
+                                                Image(
+                                                    bitmap = bmp.asImageBitmap(),
+                                                    contentDescription = displayTitle,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier.fillMaxSize()
                                                 )
-                                            )
+                                            } else {
+                                                Text(
+                                                    text = initials,
+                                                    style = MaterialTheme.typography.headlineSmall.copy(
+                                                        color = Color(0xFF0A0A0C),
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                )
+                                            }
                                         }
                                         Spacer(modifier = Modifier.height(14.dp))
                                         Text(
@@ -395,6 +443,141 @@ class CallDetailActivity : ComponentActivity() {
                                             label = "Duration",
                                             value = durText
                                         )
+                                        if (callHistory.size > 1) {
+                                            val totalSec = callHistory.sumOf { it.durationSec.coerceAtLeast(0L) }
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(vertical = 10.dp),
+                                                color = Color.White.copy(alpha = 0.08f)
+                                            )
+                                            DetailInfoRow(
+                                                icon = Icons.Rounded.History,
+                                                tint = Color(0xFFC4B5FD),
+                                                label = "Total Calls & Talk Time",
+                                                value = "${callHistory.size} calls • ${formatDurationText(totalSec, false)}"
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Full Call History Section for this number
+                            item {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.History,
+                                        contentDescription = null,
+                                        tint = Color(0xFF7DD3FC),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "Call History (${callHistory.size})",
+                                        style = MaterialTheme.typography.titleMedium.copy(
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    )
+                                }
+                            }
+
+                            if (callHistory.isEmpty()) {
+                                item {
+                                    LiquidGlassCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+                                        Text(
+                                            text = "No call history entries found for this number.",
+                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                color = OneColors.TextSecondary
+                                            ),
+                                            modifier = Modifier.padding(18.dp)
+                                        )
+                                    }
+                                }
+                            } else {
+                                item {
+                                    LiquidGlassCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
+                                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                                            callHistory.forEachIndexed { idx, entry ->
+                                                val (entryLabel, entryIcon, entryColor) = when (entry.type) {
+                                                    CallLog.Calls.OUTGOING_TYPE -> Triple(
+                                                        "Outgoing call",
+                                                        Icons.AutoMirrored.Rounded.CallMade,
+                                                        Color(0xFF38BDF8)
+                                                    )
+                                                    CallLog.Calls.MISSED_TYPE -> Triple(
+                                                        "Missed call",
+                                                        Icons.AutoMirrored.Rounded.CallMissed,
+                                                        OneColors.Red
+                                                    )
+                                                    CallLog.Calls.REJECTED_TYPE -> Triple(
+                                                        "Rejected call",
+                                                        Icons.AutoMirrored.Rounded.CallMissed,
+                                                        Color(0xFFF59E0B)
+                                                    )
+                                                    else -> Triple(
+                                                        "Incoming call",
+                                                        Icons.AutoMirrored.Rounded.CallReceived,
+                                                        OneColors.Green
+                                                    )
+                                                }
+                                                val entryDateStr = SimpleDateFormat(
+                                                    "EEE, dd MMM yyyy • hh:mm a",
+                                                    Locale.getDefault()
+                                                ).format(Date(entry.dateMillis))
+                                                val entryDurStr = formatDurationText(
+                                                    entry.durationSec,
+                                                    entry.type == CallLog.Calls.MISSED_TYPE || entry.type == CallLog.Calls.REJECTED_TYPE
+                                                )
+
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(vertical = 10.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Icon(
+                                                        imageVector = entryIcon,
+                                                        contentDescription = entryLabel,
+                                                        tint = entryColor,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(12.dp))
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text(
+                                                            text = entryLabel,
+                                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                                color = if (entry.type == CallLog.Calls.MISSED_TYPE) OneColors.Red else Color.White,
+                                                                fontWeight = FontWeight.SemiBold
+                                                            )
+                                                        )
+                                                        Text(
+                                                            text = entryDateStr,
+                                                            style = MaterialTheme.typography.bodySmall.copy(
+                                                                color = OneColors.TextSecondary
+                                                            )
+                                                        )
+                                                    }
+                                                    LiquidGlassPill(
+                                                        tintColor = entryColor,
+                                                        tintAlpha = 0.16f,
+                                                        borderAlpha = 0.35f
+                                                    ) {
+                                                        Text(
+                                                            text = entryDurStr,
+                                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                                color = Color.White,
+                                                                fontWeight = FontWeight.SemiBold
+                                                            )
+                                                        )
+                                                    }
+                                                }
+                                                if (idx < callHistory.lastIndex) {
+                                                    HorizontalDivider(color = Color.White.copy(alpha = 0.07f))
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -574,6 +757,70 @@ class CallDetailActivity : ComponentActivity() {
         }
     }
 
+    private fun loadCallHistoryForNumber(number: String): List<CallLogHistoryEntry> {
+        if (number.isBlank()) return emptyList()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return emptyList()
+        }
+        val targetTail = ContactPhotoHelper.normalizeTail(number)
+        val out = mutableListOf<CallLogHistoryEntry>()
+        return try {
+            contentResolver.query(
+                CallLog.Calls.CONTENT_URI,
+                arrayOf(
+                    CallLog.Calls._ID,
+                    CallLog.Calls.NUMBER,
+                    CallLog.Calls.TYPE,
+                    CallLog.Calls.DATE,
+                    CallLog.Calls.DURATION
+                ),
+                null,
+                null,
+                "${CallLog.Calls.DATE} DESC"
+            )?.use { cursor ->
+                val idIdx = cursor.getColumnIndex(CallLog.Calls._ID)
+                val numIdx = cursor.getColumnIndex(CallLog.Calls.NUMBER)
+                val typeIdx = cursor.getColumnIndex(CallLog.Calls.TYPE)
+                val dateIdx = cursor.getColumnIndex(CallLog.Calls.DATE)
+                val durIdx = cursor.getColumnIndex(CallLog.Calls.DURATION)
+                while (cursor.moveToNext() && out.size < 200) {
+                    val rowNum = if (numIdx >= 0) cursor.getString(numIdx).orEmpty() else ""
+                    if (rowNum.isBlank()) continue
+                    val rowTail = ContactPhotoHelper.normalizeTail(rowNum)
+                    val matched = if (targetTail.isNotBlank() && rowTail.isNotBlank()) {
+                        rowTail == targetTail
+                    } else {
+                        rowNum.equals(number, ignoreCase = true)
+                    }
+                    if (matched) {
+                        out.add(
+                            CallLogHistoryEntry(
+                                id = if (idIdx >= 0) cursor.getLong(idIdx) else out.size.toLong(),
+                                type = if (typeIdx >= 0) cursor.getInt(typeIdx) else CallLog.Calls.INCOMING_TYPE,
+                                dateMillis = if (dateIdx >= 0) cursor.getLong(dateIdx) else 0L,
+                                durationSec = if (durIdx >= 0) cursor.getLong(durIdx) else 0L
+                            )
+                        )
+                    }
+                }
+            }
+            out
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun formatDurationText(durationSec: Long, isMissedOrRejected: Boolean): String {
+        return when {
+            durationSec <= 0L -> if (isMissedOrRejected) "Not answered" else "0s"
+            durationSec < 60L -> "${durationSec}s"
+            durationSec < 3600L -> "${durationSec / 60L}m ${durationSec % 60L}s"
+            else -> "${durationSec / 3600L}h ${(durationSec % 3600L) / 60L}m"
+        }
+    }
+
     private fun formatMs(ms: Int): String {
         val sec = (ms / 1000).coerceAtLeast(0)
         return String.format("%02d:%02d", sec / 60, sec % 60)
@@ -585,6 +832,8 @@ class CallDetailActivity : ComponentActivity() {
         const val EXTRA_TYPE = "extra_type"
         const val EXTRA_DATE_MILLIS = "extra_date_millis"
         const val EXTRA_DURATION_SEC = "extra_duration_sec"
+        const val EXTRA_PHOTO_URI = "extra_photo_uri"
+        const val EXTRA_CONTACT_ID = "extra_contact_id"
     }
 }
 

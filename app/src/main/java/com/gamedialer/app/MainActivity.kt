@@ -625,6 +625,8 @@ class MainActivity : ComponentActivity() {
                                             putExtra(CallDetailActivity.EXTRA_TYPE, item.type)
                                             putExtra(CallDetailActivity.EXTRA_DATE_MILLIS, item.dateMillis)
                                             putExtra(CallDetailActivity.EXTRA_DURATION_SEC, item.durationSec)
+                                            putExtra(CallDetailActivity.EXTRA_PHOTO_URI, item.photoUri)
+                                            putExtra(CallDetailActivity.EXTRA_CONTACT_ID, item.contactId)
                                         }
                                     )
                                 },
@@ -634,6 +636,8 @@ class MainActivity : ComponentActivity() {
                                             putExtra(CallDetailActivity.EXTRA_NAME, contact.name)
                                             putExtra(CallDetailActivity.EXTRA_NUMBER, contact.number)
                                             putExtra(CallDetailActivity.EXTRA_TYPE, CallLog.Calls.OUTGOING_TYPE)
+                                            putExtra(CallDetailActivity.EXTRA_PHOTO_URI, contact.photoUri)
+                                            putExtra(CallDetailActivity.EXTRA_CONTACT_ID, contact.contactId)
                                         }
                                     )
                                 },
@@ -675,7 +679,7 @@ class MainActivity : ComponentActivity() {
                                 onShowKernelSuInfo = {
                                     Toast.makeText(
                                         this@MainActivity,
-                                        "Rooted only: flash /Download/GameDialer-v2.8-KernelSU.zip in KernelSU/Magisk & reboot",
+                                        "Rooted only: flash /Download/GameDialer-v2.9-KernelSU.zip in KernelSU/Magisk & reboot",
                                         Toast.LENGTH_LONG
                                     ).show()
                                 },
@@ -931,13 +935,17 @@ class MainActivity : ComponentActivity() {
         }
         val exactMap = HashMap<String, String>(savedContacts.size)
         val tailMap = HashMap<String, String>(savedContacts.size)
+        val exactContactMap = HashMap<String, ContactItem>(savedContacts.size)
+        val tailContactMap = HashMap<String, ContactItem>(savedContacts.size)
         for (c in savedContacts) {
             val digits = c.number.filter(Char::isDigit)
             if (digits.isNotBlank() && c.name.isNotBlank()) {
                 exactMap.putIfAbsent(digits, c.name)
+                exactContactMap.putIfAbsent(digits, c)
                 val tail = if (digits.length >= 10) digits.takeLast(10) else digits
                 if (tail.length >= 7) {
                     tailMap.putIfAbsent(tail, c.name)
+                    tailContactMap.putIfAbsent(tail, c)
                 }
             }
         }
@@ -951,7 +959,8 @@ class MainActivity : ComponentActivity() {
                     CallLog.Calls.NUMBER,
                     CallLog.Calls.TYPE,
                     CallLog.Calls.DATE,
-                    CallLog.Calls.DURATION
+                    CallLog.Calls.DURATION,
+                    CallLog.Calls.CACHED_PHOTO_URI
                 ),
                 null,
                 null,
@@ -962,20 +971,27 @@ class MainActivity : ComponentActivity() {
                 val typeIdx = cursor.getColumnIndex(CallLog.Calls.TYPE)
                 val dateIdx = cursor.getColumnIndex(CallLog.Calls.DATE)
                 val durIdx = cursor.getColumnIndex(CallLog.Calls.DURATION)
+                val cachedPhotoIdx = cursor.getColumnIndex(CallLog.Calls.CACHED_PHOTO_URI)
                 while (cursor.moveToNext() && results.size < 1000) {
                     val number = cursor.getString(numIdx).orEmpty()
                     if (number.isNotBlank()) {
                         val digits = number.filter(Char::isDigit)
                         val tail = if (digits.length >= 10) digits.takeLast(10) else digits
+                        val contactMatch = exactContactMap[digits] ?: if (tail.length >= 7) tailContactMap[tail] else null
                         val contactName = exactMap[digits] ?: if (tail.length >= 7) tailMap[tail] else null
                         val cachedName = cursor.getString(nameIdx)?.takeIf { it.isNotBlank() }
+                        val cachedPhoto = if (cachedPhotoIdx >= 0) {
+                            cursor.getString(cachedPhotoIdx)?.takeIf { it.isNotBlank() }
+                        } else null
                         results.add(
                             RecentCallItem(
                                 name = contactName ?: cachedName,
                                 number = number,
                                 type = cursor.getInt(typeIdx),
                                 dateMillis = cursor.getLong(dateIdx),
-                                durationSec = if (durIdx >= 0) cursor.getLong(durIdx) else 0L
+                                durationSec = if (durIdx >= 0) cursor.getLong(durIdx) else 0L,
+                                photoUri = contactMatch?.photoUri ?: cachedPhoto,
+                                contactId = contactMatch?.contactId ?: 0L
                             )
                         )
                     }
@@ -999,23 +1015,40 @@ class MainActivity : ComponentActivity() {
             contentResolver.query(
                 ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
                 arrayOf(
+                    ContactsContract.CommonDataKinds.Phone.CONTACT_ID,
                     ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-                    ContactsContract.CommonDataKinds.Phone.NUMBER
+                    ContactsContract.CommonDataKinds.Phone.NUMBER,
+                    ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI,
+                    ContactsContract.CommonDataKinds.Phone.PHOTO_URI
                 ),
                 null,
                 null,
                 "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC"
             )?.use { cursor ->
+                val cidIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.CONTACT_ID)
                 val nameIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
                 val numIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                val thumbIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI)
+                val photoIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_URI)
                 while (cursor.moveToNext()) {
+                    val cid = if (cidIdx >= 0) cursor.getLong(cidIdx) else 0L
                     val rawName = cursor.getString(nameIdx)?.trim().orEmpty()
                     val num = cursor.getString(numIdx)?.trim().orEmpty()
                     val displayName = rawName.ifBlank { num }
+                    val thumb = if (thumbIdx >= 0) cursor.getString(thumbIdx)?.takeIf { it.isNotBlank() } else null
+                    val fullPhoto = if (photoIdx >= 0) cursor.getString(photoIdx)?.takeIf { it.isNotBlank() } else null
+                    val photoUri = thumb ?: fullPhoto
                     val normalizedDigits = num.filter { it.isDigit() || it == '+' }.ifBlank { num }
                     val key = "${displayName.lowercase()}_$normalizedDigits"
                     if (num.isNotBlank() && seen.add(key)) {
-                        results.add(ContactItem(displayName, num))
+                        results.add(
+                            ContactItem(
+                                name = displayName,
+                                number = num,
+                                photoUri = photoUri,
+                                contactId = cid
+                            )
+                        )
                     }
                 }
             }

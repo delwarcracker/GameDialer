@@ -1,8 +1,8 @@
 {
-  "versionCode": 19,
-  "versionName": "2.8",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.8/GameDialer-v2.8-release.apk",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.8/GameDialer-v2.8-KernelSU.zip",
+  "versionCode": 20,
+  "versionName": "2.9",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.9/GameDialer-v2.9-release.apk",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.9/GameDialer-v2.9-KernelSU.zip",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "Groups repeated calls into 1 row with (count) badge, silences incoming ringtone/vibration via Volume or Power button, and displays saved Contact Photo in both Full-Screen & Top Call Banner."
+  "notes": "Fixes Contact Photo loading across Incoming Calls, Banner, Call History, Contacts & (i) Detail, adds exact clock timestamps + durations to Call History rows, and lists full Call History inside (i)."
 }

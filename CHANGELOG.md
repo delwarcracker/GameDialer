@@ -1,5 +1,10 @@
 # GameDialer Changelog
 
+## v2.9 (Build 20)
+- **Universal Contact Photo Fix (`ContactPhotoHelper`):** Loads saved contact photos reliably via `PHOTO_URI`, `PHOTO_THUMBNAIL_URI`, `openContactPhotoInputStream`, and `ContactsContract.Data` BLOB fallback — now shown across **Call History**, **Contacts**, **T9 Dialpad**, **Incoming Full-Screen**, **Floating Banner**, **Notifications**, and **`(i)` Call Information**.
+- **Exact Timestamps & Talk Durations in Call History:** Every grouped row in `Calls` now clearly displays the exact call clock time (`hh:mm a` / date), relative time, and talk duration (`1m 24s`, `45s`).
+- **Full Per-Contact Call History in `(i)` Screen:** Tapping `(i)` opens the complete chronological call log for that number with every call's type (`Incoming` / `Outgoing` / `Missed` / `Rejected`), exact timestamp, talk duration pill, and total call summary alongside Call Recordings.
+
 ## v2.8 (Build 19)
 - **Incoming Call Contact Photo (Full-Screen & Banner):** Displays saved contact photo inside the ring-bordered avatar circle on Full-Screen calls, as a small circular avatar on the left of the Game Mode Floating Banner, and in incoming CallStyle notifications.
 - **Grouped Call History with Count `(N)`:** Multiple calls from the same number now combine into a single clean row with the repeat count in brackets next to the caller name/number (e.g., `Home Minister (5)`).
