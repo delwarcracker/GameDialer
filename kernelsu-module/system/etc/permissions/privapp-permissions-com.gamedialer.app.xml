@@ -2,7 +2,6 @@
 <permissions>
     <privapp-permissions package="com.gamedialer.app">
         <permission name="android.permission.CAPTURE_AUDIO_OUTPUT" />
-        <permission name="android.permission.MODIFY_PHONE_STATE" />
         <permission name="android.permission.PACKAGE_USAGE_STATS" />
     </privapp-permissions>
 </permissions>

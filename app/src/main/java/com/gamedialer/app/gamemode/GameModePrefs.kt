@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.media.MediaRecorder
 import android.os.Build
 import android.os.Process
+import com.gamedialer.app.protection.CallScreeningMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,7 +45,9 @@ data class GameModeSettings(
     val recordAudioSource: RecordAudioSource = RecordAudioSource.VOICE_CALL,
     val autoSpeakerWhenRecording: Boolean = false,
     val themeStyle: AppThemeStyle = AppThemeStyle.OBSIDIAN,
-    val selectedGamePackages: Set<String> = emptySet()
+    val selectedGamePackages: Set<String> = emptySet(),
+    val callScreeningMode: CallScreeningMode = CallScreeningMode.BLOCK_HIGH_RISK,
+    val voicemailGreetingText: String = "Sorry I missed your call. Please leave a voice note or message."
 )
 
 data class InstalledAppInfo(
@@ -65,6 +68,8 @@ object GameModePrefs {
     private const val KEY_THEME_STYLE = "app_theme_style"
     private const val KEY_SELECTED_GAMES = "selected_game_packages"
     private const val KEY_AUTH_WELCOME_SEEN = "auth_welcome_seen"
+    private const val KEY_CALL_SCREENING_MODE = "call_screening_mode_v1"
+    private const val KEY_VOICEMAIL_GREETING = "voicemail_greeting_text_v1"
 
     private val _settings = MutableStateFlow(GameModeSettings())
     val settings: StateFlow<GameModeSettings> = _settings.asStateFlow()
@@ -81,6 +86,14 @@ object GameModePrefs {
             ?: AppThemeStyle.OBSIDIAN.name
         val themeStyle = runCatching { AppThemeStyle.valueOf(themeStr) }
             .getOrDefault(AppThemeStyle.OBSIDIAN)
+        val screenStr = prefs.getString(KEY_CALL_SCREENING_MODE, CallScreeningMode.BLOCK_HIGH_RISK.name)
+            ?: CallScreeningMode.BLOCK_HIGH_RISK.name
+        val screeningMode = runCatching { CallScreeningMode.valueOf(screenStr) }
+            .getOrDefault(CallScreeningMode.BLOCK_HIGH_RISK)
+        val greeting = prefs.getString(
+            KEY_VOICEMAIL_GREETING,
+            "Sorry I missed your call. Please leave a voice note or message."
+        ) ?: "Sorry I missed your call. Please leave a voice note or message."
 
         _settings.value = GameModeSettings(
             isGameModeEnabled = prefs.getBoolean(KEY_GAME_MODE, true),
@@ -91,7 +104,9 @@ object GameModePrefs {
             recordAudioSource = recSource,
             autoSpeakerWhenRecording = prefs.getBoolean(KEY_AUTO_SPEAKER_REC, false),
             themeStyle = themeStyle,
-            selectedGamePackages = prefs.getStringSet(KEY_SELECTED_GAMES, emptySet())?.toSet() ?: emptySet()
+            selectedGamePackages = prefs.getStringSet(KEY_SELECTED_GAMES, emptySet())?.toSet() ?: emptySet(),
+            callScreeningMode = screeningMode,
+            voicemailGreetingText = greeting
         )
     }
 
@@ -141,6 +156,21 @@ object GameModePrefs {
         update(context) { it.copy(themeStyle = style) }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putString(KEY_THEME_STYLE, style.name).apply()
+    }
+
+    fun setCallScreeningMode(context: Context, mode: CallScreeningMode) {
+        update(context) { it.copy(callScreeningMode = mode) }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_CALL_SCREENING_MODE, mode.name).apply()
+    }
+
+    fun setVoicemailGreetingText(context: Context, greeting: String) {
+        val clean = greeting.trim().ifBlank {
+            "Sorry I missed your call. Please leave a voice note or message."
+        }
+        update(context) { it.copy(voicemailGreetingText = clean) }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_VOICEMAIL_GREETING, clean).apply()
     }
 
     fun hasSeenAuthWelcome(context: Context): Boolean {

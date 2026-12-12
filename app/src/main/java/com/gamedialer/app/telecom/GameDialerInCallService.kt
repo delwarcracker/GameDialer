@@ -11,6 +11,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.ContactsContract
 import android.telecom.Call
@@ -23,6 +25,14 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.gamedialer.app.gamemode.AutoRecordMode
 import com.gamedialer.app.gamemode.GameModePrefs
+import com.gamedialer.app.protection.CallerIdRepository
+import com.gamedialer.app.protection.CallerProtectionInsight
+import com.gamedialer.app.protection.SpamProtectionEngine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 class GameDialerInCallService : InCallService(), CallController {
 
@@ -38,6 +48,9 @@ class GameDialerInCallService : InCallService(), CallController {
     private var proximityWakeLock: PowerManager.WakeLock? = null
     private val connectTimes = mutableMapOf<Call, Long>()
     private val contactPhotoCache = mutableMapOf<String, Bitmap?>()
+    private val protectionCache = mutableMapOf<String, CallerProtectionInsight>()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val callCallback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
@@ -554,11 +567,34 @@ class GameDialerInCallService : InCallService(), CallController {
         val primary = primaryCall() ?: return null
         val number = primary.details?.handle?.schemeSpecificPart.orEmpty()
         val info = ContactPhotoHelper.lookupContactDetails(this, number)
+        val isSavedContact = !info.name.isNullOrBlank()
+        val cacheKey = ContactPhotoHelper.normalizeTail(number).ifBlank { number }
+
+        val instantInsight = SpamProtectionEngine.evaluate(
+            rawNumber = number,
+            isSavedContact = isSavedContact,
+            savedContactName = info.name
+        )
+        val cachedInsight = protectionCache[cacheKey]
+        val insight = if (cachedInsight != null) cachedInsight else {
+            if (cacheKey.isNotBlank() && !protectionCache.containsKey(cacheKey)) {
+                serviceScope.launch {
+                    val full = CallerIdRepository(this@GameDialerInCallService)
+                        .inspectNumber(number, isSavedContact, info.name)
+                    protectionCache[cacheKey] = full
+                    if (full != instantInsight) {
+                        mainHandler.post { runCatching { pushState() } }
+                    }
+                }
+            }
+            instantInsight
+        }
+
         val callerName = info.name?.takeIf { it.isNotBlank() }
+            ?: insight.callerLabel?.takeIf { it.isNotBlank() }
             ?: primary.details?.callerDisplayName?.takeIf { it.isNotBlank() }
         val callState = stateOf(primary)
         val prev = CallStateStore.callState.value
-        val cacheKey = ContactPhotoHelper.normalizeTail(number).ifBlank { number }
         val callerPhoto = when {
             prev != null && prev.number == number && prev.callerPhoto != null -> prev.callerPhoto
             info.photo != null -> {
@@ -615,7 +651,12 @@ class GameDialerInCallService : InCallService(), CallController {
             canHold = canHold,
             canMerge = canMerge,
             waitingCallTitle = waitingTitle,
-            callerPhoto = callerPhoto
+            callerPhoto = callerPhoto,
+            callerCategory = insight.category,
+            callerRegion = insight.regionOrCarrier,
+            spamScore = insight.spamScore,
+            riskLevel = insight.riskLevel,
+            scamWarning = insight.warningText
         )
 
         CallStateStore.update(uiState)
@@ -632,6 +673,7 @@ class GameDialerInCallService : InCallService(), CallController {
 
     override fun onDestroy() {
         super.onDestroy()
+        serviceScope.cancel()
         releaseProximitySensorLock()
         ringerManager.stopRinging()
         recorderManager.stopRecording()

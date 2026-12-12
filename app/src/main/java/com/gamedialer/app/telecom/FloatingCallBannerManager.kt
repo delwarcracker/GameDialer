@@ -27,6 +27,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.gamedialer.app.protection.ScamRiskLevel
 import kotlin.math.abs
 
 class FloatingCallBannerManager(private val context: Context) {
@@ -372,12 +373,30 @@ class FloatingCallBannerManager(private val context: Context) {
             ?: state.number.ifBlank { "Unknown Caller" }
         callerTitleText?.text = displayTitle
 
-        badgeText?.text = if (state.isSimulated) "PREVIEW" else "GAME MODE"
+        badgeText?.text = when {
+            state.isSimulated -> "PREVIEW"
+            state.riskLevel == ScamRiskLevel.HIGH_RISK_SCAM || state.riskLevel == ScamRiskLevel.SCAM_WARNING ->
+                "SCAM ${state.spamScore}%"
+            state.riskLevel == ScamRiskLevel.SUSPECTED_SPAM ->
+                "SPAM ${state.spamScore}%"
+            else -> "GAME MODE"
+        }
+        badgeText?.setTextColor(
+            when (state.riskLevel) {
+                ScamRiskLevel.HIGH_RISK_SCAM, ScamRiskLevel.SCAM_WARNING -> Color.parseColor("#FCA5A5")
+                ScamRiskLevel.SUSPECTED_SPAM -> Color.parseColor("#FDE68A")
+                else -> Color.parseColor("#93C5FD")
+            }
+        )
         updateTimeText(state)
 
-        val dotColor = when (state.state) {
-            Call.STATE_RINGING -> Color.parseColor("#FBBF24")
-            Call.STATE_ACTIVE -> Color.parseColor("#34D399")
+        val dotColor = when {
+            state.riskLevel == ScamRiskLevel.HIGH_RISK_SCAM || state.riskLevel == ScamRiskLevel.SCAM_WARNING ->
+                Color.parseColor("#EF4444")
+            state.riskLevel == ScamRiskLevel.SUSPECTED_SPAM ->
+                Color.parseColor("#F59E0B")
+            state.state == Call.STATE_RINGING -> Color.parseColor("#FBBF24")
+            state.state == Call.STATE_ACTIVE -> Color.parseColor("#34D399")
             else -> Color.parseColor("#38BDF8")
         }
         (statusDot?.background as? GradientDrawable)?.setColor(dotColor)
@@ -428,6 +447,12 @@ class FloatingCallBannerManager(private val context: Context) {
             if (timerPart != null) {
                 append(" • ")
                 append(timerPart)
+            } else if (!state.scamWarning.isNullOrBlank()) {
+                append(" • ")
+                append(state.scamWarning)
+            } else if (!state.callerCategory.isNullOrBlank() && state.callerCategory != "Saved Contact") {
+                append(" • ")
+                append(state.callerCategory)
             } else if (state.callerName != null && state.number.isNotBlank()) {
                 append(" • ")
                 append(state.number)

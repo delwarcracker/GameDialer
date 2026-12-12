@@ -30,12 +30,18 @@ class FirebaseAuthManager(private val context: Context) {
     private val credentialManager = CredentialManager.create(context)
     private val firebaseAuth = Firebase.auth
 
+    companion object {
+        private val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+
+        fun isValidEmail(email: String): Boolean = EMAIL_REGEX.matches(email.trim())
+    }
+
     fun currentUser(): FirebaseUser? = firebaseAuth.currentUser
 
     suspend fun signInWithEmail(email: String, password: String): DialerAuthResult {
         val cleanEmail = email.trim()
-        if (cleanEmail.isBlank() || password.isBlank()) {
-            return DialerAuthResult.Error("Please enter both email and password.")
+        if (!isValidEmail(cleanEmail) || password.isBlank()) {
+            return DialerAuthResult.Error("Please enter a valid email address and password.")
         }
         return try {
             val res = firebaseAuth.signInWithEmailAndPassword(cleanEmail, password).await()
@@ -53,8 +59,8 @@ class FirebaseAuthManager(private val context: Context) {
     suspend fun signUpWithEmail(name: String, email: String, password: String): DialerAuthResult {
         val cleanEmail = email.trim()
         val cleanName = name.trim()
-        if (cleanEmail.isBlank() || password.length < 6) {
-            return DialerAuthResult.Error("Enter a valid email and password (6+ chars).")
+        if (!isValidEmail(cleanEmail) || password.length < 8) {
+            return DialerAuthResult.Error("Enter a valid email and strong password (8+ chars).")
         }
         return try {
             val res = firebaseAuth.createUserWithEmailAndPassword(cleanEmail, password).await()

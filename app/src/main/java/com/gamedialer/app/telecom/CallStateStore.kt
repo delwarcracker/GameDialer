@@ -2,6 +2,7 @@ package com.gamedialer.app.telecom
 
 import android.graphics.Bitmap
 import android.telecom.Call
+import com.gamedialer.app.protection.ScamRiskLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +23,12 @@ data class CallUiState(
     val canHold: Boolean = true,
     val canMerge: Boolean = false,
     val waitingCallTitle: String? = null,
-    val callerPhoto: Bitmap? = null
+    val callerPhoto: Bitmap? = null,
+    val callerCategory: String? = null,
+    val callerRegion: String? = null,
+    val spamScore: Int = 0,
+    val riskLevel: ScamRiskLevel = ScamRiskLevel.SAFE,
+    val scamWarning: String? = null
 )
 
 object CallStateStore {

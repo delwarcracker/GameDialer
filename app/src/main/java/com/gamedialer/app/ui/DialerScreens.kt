@@ -103,11 +103,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.gamedialer.app.data.local.VoicemailEntity
 import com.gamedialer.app.gamemode.AppThemeStyle
 import com.gamedialer.app.gamemode.AutoRecordMode
 import com.gamedialer.app.gamemode.GameModeSettings
 import com.gamedialer.app.gamemode.InstalledAppInfo
 import com.gamedialer.app.gamemode.RecordAudioSource
+import com.gamedialer.app.protection.CallScreeningMode
+import com.gamedialer.app.protection.ScamRiskLevel
 import com.gamedialer.app.telecom.CallRecorderManager
 import com.gamedialer.app.telecom.ContactPhotoHelper
 import com.gamedialer.app.telecom.RecordedCallFile
@@ -126,7 +129,12 @@ data class RecentCallItem(
     val dateMillis: Long,
     val durationSec: Long = 0L,
     val photoUri: String? = null,
-    val contactId: Long = 0L
+    val contactId: Long = 0L,
+    val callerCategory: String? = null,
+    val callerRegion: String? = null,
+    val spamScore: Int = 0,
+    val riskLevel: ScamRiskLevel = ScamRiskLevel.SAFE,
+    val isBlocked: Boolean = false
 )
 
 private data class GroupedRecentCall(
@@ -184,7 +192,8 @@ data class PermissionStatus(
     val hasCaptureAudioOutput: Boolean,
     val hasAccessibilityHelper: Boolean,
     val hasUsageStats: Boolean,
-    val hasFullScreenIntent: Boolean = true
+    val hasFullScreenIntent: Boolean = true,
+    val hasCallScreeningRole: Boolean = false
 )
 
 private data class DialKey(val digit: String, val letters: String)
@@ -641,6 +650,13 @@ fun CallsAndKeypadTab(
                                                 maxLines = 1
                                             )
                                         }
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        ProtectionRiskBadge(
+                                            riskLevel = item.riskLevel,
+                                            spamScore = item.spamScore,
+                                            category = item.callerCategory,
+                                            isBlocked = item.isBlocked
+                                        )
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         val dirIcon = when (item.type) {
@@ -655,10 +671,14 @@ fun CallsAndKeypadTab(
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Spacer(modifier = Modifier.width(5.dp))
-                                        val baseSub = if (item.name != null) item.number else when (item.type) {
-                                            CallLog.Calls.OUTGOING_TYPE -> "Outgoing"
-                                            CallLog.Calls.MISSED_TYPE -> "Missed"
-                                            else -> "Incoming"
+                                        val baseSub = when {
+                                            item.name != null -> item.number
+                                            !item.callerRegion.isNullOrBlank() -> item.callerRegion
+                                            else -> when (item.type) {
+                                                CallLog.Calls.OUTGOING_TYPE -> "Outgoing"
+                                                CallLog.Calls.MISSED_TYPE -> "Missed"
+                                                else -> "Incoming"
+                                            }
                                         }
                                         val durPart = formatShortDuration(item.durationSec)
                                         val subLine = if (durPart.isNotEmpty()) "$baseSub • $durPart" else baseSub
@@ -1327,6 +1347,10 @@ fun RecordingsTab(
     isTestingMic: Boolean,
     recordings: List<RecordedCallFile>,
     playingRecordingId: String?,
+    voicemails: List<VoicemailEntity> = emptyList(),
+    isRecordingGreeting: Boolean = false,
+    isRecordingMemo: Boolean = false,
+    playingVoicemailId: String? = null,
     onSelectAutoRecordMode: (AutoRecordMode) -> Unit,
     onSelectAudioSource: (RecordAudioSource) -> Unit,
     onToggleAutoSpeakerRec: (Boolean) -> Unit,
@@ -1337,8 +1361,17 @@ fun RecordingsTab(
     onRefresh: () -> Unit,
     onPlayOrStopRecording: (RecordedCallFile) -> Unit,
     onShareRecording: (RecordedCallFile) -> Unit,
-    onDeleteRecording: (RecordedCallFile) -> Unit
+    onDeleteRecording: (RecordedCallFile) -> Unit,
+    onSaveVoicemailGreeting: (String) -> Unit = {},
+    onToggleRecordGreeting: () -> Unit = {},
+    onToggleRecordVoicemailMemo: () -> Unit = {},
+    onPlayOrStopVoicemail: (VoicemailEntity) -> Unit = {},
+    onMarkVoicemailRead: (VoicemailEntity) -> Unit = {},
+    onDeleteVoicemail: (VoicemailEntity) -> Unit = {}
 ) {
+    var subTabIndex by remember { mutableIntStateOf(0) }
+    val unreadVoicemails = remember(voicemails) { voicemails.count { !it.isRead } }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -1356,14 +1389,18 @@ fun RecordingsTab(
             ) {
                 Column {
                     Text(
-                        text = "Recordings",
+                        text = if (subTabIndex == 0) "Recordings" else "Voicemail",
                         style = MaterialTheme.typography.headlineLarge.copy(
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )
                     )
                     Text(
-                        text = "Saved in Files → Recordings / GameDialer",
+                        text = if (subTabIndex == 0) {
+                            "Saved in Files → Recordings / GameDialer"
+                        } else {
+                            "Caller voicemail inbox, custom greeting & voice notes"
+                        },
                         style = MaterialTheme.typography.bodySmall.copy(color = OneColors.TextSecondary)
                     )
                 }
@@ -1382,6 +1419,66 @@ fun RecordingsTab(
                     )
                 }
             }
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(
+                    "Call Recordings (${recordings.size})",
+                    if (unreadVoicemails > 0) "Voicemail ($unreadVoicemails new)" else "Voicemail (${voicemails.size})"
+                ).forEachIndexed { idx, label ->
+                    val selected = subTabIndex == idx
+                    LiquidGlassActionButton(
+                        onClick = { subTabIndex = idx },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(38.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        containerBrush = if (selected) {
+                            Brush.verticalGradient(listOf(OneColors.Green, OneColors.GreenDark))
+                        } else {
+                            Brush.verticalGradient(
+                                listOf(
+                                    OneColors.ButtonFillTop.copy(alpha = 0.95f),
+                                    OneColors.ButtonFillBottom.copy(alpha = 0.95f)
+                                )
+                            )
+                        }
+                    ) {
+                        Text(
+                            text = label,
+                            color = Color.White,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
+                }
+            }
+        }
+
+        if (subTabIndex == 1) {
+            item {
+                VoicemailManagementSection(
+                    voicemails = voicemails,
+                    greetingText = settings.voicemailGreetingText,
+                    hasMicPermission = hasMicPermission,
+                    isRecordingGreeting = isRecordingGreeting,
+                    isRecordingMemo = isRecordingMemo,
+                    playingVoicemailId = playingVoicemailId,
+                    onSaveGreetingText = onSaveVoicemailGreeting,
+                    onToggleRecordGreeting = onToggleRecordGreeting,
+                    onToggleRecordMemo = onToggleRecordVoicemailMemo,
+                    onPlayOrStopVoicemail = onPlayOrStopVoicemail,
+                    onMarkVoicemailRead = onMarkVoicemailRead,
+                    onDeleteVoicemail = onDeleteVoicemail
+                )
+            }
+            return@LazyColumn
         }
 
         // Auto-record setting card
@@ -1477,7 +1574,7 @@ fun RecordingsTab(
                         subtitle = if (hasCaptureAudioOutput) {
                             "Granted — direct internal 2-way recording active like Google Dialer"
                         } else {
-                            "Rooted devices only: flash Download/GameDialer-v2.9-KernelSU.zip"
+                            "Rooted devices only: flash Download/GameDialer-v3.0-KernelSU.zip"
                         },
                         granted = hasCaptureAudioOutput,
                         actionLabel = "Path",
@@ -1694,6 +1791,7 @@ fun GameModeAndPermissionsTab(
     playingRecordingId: String?,
     isPreviewActive: Boolean,
     currentUserEmail: String?,
+    flaggedCallerCount: Int = 0,
     onOpenAccountScreen: () -> Unit,
     onToggleGameMode: (Boolean) -> Unit,
     onToggleAlwaysBanner: (Boolean) -> Unit,
@@ -1701,6 +1799,9 @@ fun GameModeAndPermissionsTab(
     onToggleAutoSpeaker: (Boolean) -> Unit,
     onSelectThemeStyle: (AppThemeStyle) -> Unit,
     onSelectAutoRecordMode: (AutoRecordMode) -> Unit,
+    onSelectCallScreeningMode: (CallScreeningMode) -> Unit = {},
+    onRequestCallScreeningRole: () -> Unit = {},
+    onRunBackgroundSyncNow: () -> Unit = {},
     onPlayOrStopRecording: (RecordedCallFile) -> Unit,
     onDeleteRecording: (RecordedCallFile) -> Unit,
     onToggleGamePackage: (String) -> Unit,
@@ -1720,7 +1821,7 @@ fun GameModeAndPermissionsTab(
 
     if (showAboutDialog) {
         AboutCreatorDialog(
-            versionName = "2.9",
+            versionName = "3.0",
             onDismiss = { showAboutDialog = false }
         )
     }
@@ -1771,6 +1872,18 @@ fun GameModeAndPermissionsTab(
                     }
                 }
             }
+        }
+
+        // Optional Firebase Account & Google Contacts Import Card
+        item {
+            CallScreeningProtectionCard(
+                screeningMode = settings.callScreeningMode,
+                hasCallScreeningRole = permissionStatus.hasCallScreeningRole,
+                flaggedCount = flaggedCallerCount,
+                onSelectScreeningMode = onSelectCallScreeningMode,
+                onRequestCallScreeningRole = onRequestCallScreeningRole,
+                onRunBackgroundSyncNow = onRunBackgroundSyncNow
+            )
         }
 
         // Optional Firebase Account & Google Contacts Import Card
@@ -2202,6 +2315,14 @@ fun GameModeAndPermissionsTab(
                     )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.08f))
                     PermissionRow(
+                        title = "Automated call screening",
+                        subtitle = "Screens spam/scam callers before ringing",
+                        granted = permissionStatus.hasCallScreeningRole,
+                        actionLabel = "Enable",
+                        onAction = onRequestCallScreeningRole
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.08f))
+                    PermissionRow(
                         title = "Display over other apps",
                         subtitle = "Shows Mute & Loudspeaker banner above games",
                         granted = permissionStatus.hasOverlayPermission,
@@ -2254,7 +2375,7 @@ fun GameModeAndPermissionsTab(
                         subtitle = if (permissionStatus.hasCaptureAudioOutput) {
                             "CAPTURE_AUDIO_OUTPUT granted — internal 2-way recording active"
                         } else {
-                            "Rooted devices only: flash Download/GameDialer-v2.9-KernelSU.zip"
+                            "Rooted devices only: flash Download/GameDialer-v3.0-KernelSU.zip"
                         },
                         granted = permissionStatus.hasCaptureAudioOutput,
                         actionLabel = "App Info",
@@ -2486,7 +2607,7 @@ fun GameModeAndPermissionsTab(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "About GameDialer v2.9",
+                            text = "About GameDialer v3.0",
                             style = MaterialTheme.typography.titleSmall.copy(
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold

@@ -95,7 +95,12 @@ object CallNotificationHelper {
         ensureChannels(context)
         val displayTitle = state.callerName?.takeIf { it.isNotBlank() }
             ?: state.number.ifBlank { "Unknown Caller" }
-        val status = CallStateStore.statusText(state.state)
+        val baseStatus = CallStateStore.statusText(state.state)
+        val status = if (!state.scamWarning.isNullOrBlank()) {
+            "$baseStatus • ${state.scamWarning}"
+        } else {
+            baseStatus
+        }
         val recPart = if (state.isRecording) " • REC" else ""
 
         val isRingingRealCall = state.state == Call.STATE_RINGING && !state.isSimulated

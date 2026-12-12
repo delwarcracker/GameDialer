@@ -1,7 +1,7 @@
 id=gamedialer_privapp
 name=GameDialer Privileged (Root Call Recorder)
-version=v2.9
-versionCode=20
+version=v3.0
+versionCode=21
 author=Delwar Hussain (@delwarcracker)
-description=Root Only (KernelSU/Magisk): Installs GameDialer v2.9 into /system/priv-app with Universal Contact Photos, Full Per-Contact Call History & Durations in (i), Grouped Counts, Volume/Power Silence, and 2-way VOICE_CALL recording.
+description=Root Only (KernelSU/Magisk): Installs GameDialer v3.0 into /system/priv-app with Caller ID Room DB, Spam Scoring & Scam Alerts, Automated Call Screening, Voicemail Inbox & Custom Greeting, WorkManager Sync, Least-Privilege Permissions, and 2-way VOICE_CALL recording.
 updateJson=https://raw.githubusercontent.com/delwarcracker/GameDialer/main/module_update.json

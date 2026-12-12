@@ -44,7 +44,9 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.CallMade
 import androidx.compose.material.icons.automirrored.rounded.CallMissed
 import androidx.compose.material.icons.automirrored.rounded.CallReceived
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.FiberManualRecord
@@ -53,11 +55,15 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -67,6 +73,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,10 +86,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.gamedialer.app.protection.CallerIdRepository
+import com.gamedialer.app.protection.CallerProtectionInsight
+import com.gamedialer.app.protection.ScamRiskLevel
 import com.gamedialer.app.telecom.CallRecorderManager
 import com.gamedialer.app.telecom.ContactPhotoHelper
 import com.gamedialer.app.telecom.RecordedCallFile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -126,8 +138,12 @@ class CallDetailActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
+                val scope = rememberCoroutineScope()
+                val callerIdRepo = remember { CallerIdRepository(this@CallDetailActivity) }
                 var callerPhoto by remember { mutableStateOf<Bitmap?>(null) }
                 var callHistory by remember { mutableStateOf<List<CallLogHistoryEntry>>(emptyList()) }
+                var protectionInsight by remember { mutableStateOf<CallerProtectionInsight?>(null) }
+                var customLabelDraft by remember { mutableStateOf(callerName.orEmpty()) }
                 var matchedRecordings by remember {
                     mutableStateOf(
                         CallRecorderManager.findRecordingsForCall(
@@ -138,6 +154,15 @@ class CallDetailActivity : ComponentActivity() {
                             durationSec
                         )
                     )
+                }
+
+                suspend fun refreshProtection() {
+                    val isSaved = !callerName.isNullOrBlank()
+                    val ins = callerIdRepo.inspectNumber(number, isSaved, callerName)
+                    protectionInsight = ins
+                    if (customLabelDraft.isBlank() && !ins.callerLabel.isNullOrBlank()) {
+                        customLabelDraft = ins.callerLabel
+                    }
                 }
 
                 LaunchedEffect(number, photoUriExtra, contactIdExtra) {
@@ -157,6 +182,7 @@ class CallDetailActivity : ComponentActivity() {
                         loadCallHistoryForNumber(number)
                     }
                     callHistory = loadedHistory
+                    refreshProtection()
                 }
                 var activeRecId by remember { mutableStateOf<String?>(null) }
                 var isPlaying by remember { mutableStateOf(false) }
@@ -455,6 +481,187 @@ class CallDetailActivity : ComponentActivity() {
                                                 label = "Total Calls & Talk Time",
                                                 value = "${callHistory.size} calls • ${formatDurationText(totalSec, false)}"
                                             )
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Caller ID, Spam Score & Scam Protection Card
+                            protectionInsight?.let { ins ->
+                                item {
+                                    LiquidGlassCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
+                                        Column(modifier = Modifier.padding(16.dp)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Icon(
+                                                    imageVector = if (ins.riskLevel == ScamRiskLevel.HIGH_RISK_SCAM || ins.riskLevel == ScamRiskLevel.SCAM_WARNING) {
+                                                        Icons.Rounded.WarningAmber
+                                                    } else {
+                                                        Icons.Rounded.Shield
+                                                    },
+                                                    contentDescription = null,
+                                                    tint = when (ins.riskLevel) {
+                                                        ScamRiskLevel.HIGH_RISK_SCAM, ScamRiskLevel.SCAM_WARNING -> OneColors.Red
+                                                        ScamRiskLevel.SUSPECTED_SPAM -> Color(0xFFFBBF24)
+                                                        else -> OneColors.Green
+                                                    },
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Text(
+                                                    text = "Caller ID & Scam Protection",
+                                                    style = MaterialTheme.typography.titleMedium.copy(
+                                                        color = Color.White,
+                                                        fontWeight = FontWeight.Bold
+                                                    ),
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                ProtectionRiskBadge(
+                                                    riskLevel = ins.riskLevel,
+                                                    spamScore = ins.spamScore,
+                                                    category = ins.category,
+                                                    isBlocked = ins.isBlocked
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text(
+                                                text = "Spam Score: ${ins.spamScore}% • ${ins.regionOrCarrier ?: "Unknown Region"}",
+                                                style = MaterialTheme.typography.bodySmall.copy(color = OneColors.TextSecondary)
+                                            )
+                                            if (!ins.warningText.isNullOrBlank()) {
+                                                Spacer(modifier = Modifier.height(4.dp))
+                                                Text(
+                                                    text = ins.warningText,
+                                                    style = MaterialTheme.typography.bodySmall.copy(
+                                                        color = Color(0xFFFCA5A5),
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                )
+                                            }
+                                            if (ins.reasons.isNotEmpty()) {
+                                                Spacer(modifier = Modifier.height(4.dp))
+                                                Text(
+                                                    text = ins.reasons.joinToString(" • "),
+                                                    style = MaterialTheme.typography.labelSmall.copy(color = Color(0xFFCBD5E1))
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.height(10.dp))
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                OutlinedTextField(
+                                                    value = customLabelDraft,
+                                                    onValueChange = { customLabelDraft = it },
+                                                    label = { Text("Caller ID Label") },
+                                                    singleLine = true,
+                                                    modifier = Modifier.weight(1f),
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    colors = OutlinedTextFieldDefaults.colors(
+                                                        focusedBorderColor = OneColors.Green,
+                                                        unfocusedBorderColor = Color.White.copy(alpha = 0.2f),
+                                                        focusedTextColor = Color.White,
+                                                        unfocusedTextColor = Color.White,
+                                                        focusedLabelColor = OneColors.Green,
+                                                        unfocusedLabelColor = OneColors.TextSecondary
+                                                    )
+                                                )
+                                                LiquidGlassActionButton(
+                                                    onClick = {
+                                                        scope.launch {
+                                                            callerIdRepo.saveCustomCallerId(number, customLabelDraft)
+                                                            refreshProtection()
+                                                            Toast.makeText(this@CallDetailActivity, "Caller ID saved", Toast.LENGTH_SHORT).show()
+                                                        }
+                                                    },
+                                                    modifier = Modifier.height(46.dp),
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    containerBrush = Brush.verticalGradient(listOf(OneColors.Green, OneColors.GreenDark))
+                                                ) {
+                                                    Text(
+                                                        text = "Save",
+                                                        color = Color.White,
+                                                        fontWeight = FontWeight.Bold,
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        modifier = Modifier
+                                                            .padding(horizontal = 14.dp)
+                                                            .align(Alignment.Center)
+                                                    )
+                                                }
+                                            }
+                                            Spacer(modifier = Modifier.height(10.dp))
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                LiquidGlassActionButton(
+                                                    onClick = {
+                                                        scope.launch {
+                                                            callerIdRepo.setBlocked(number, !ins.isBlocked)
+                                                            refreshProtection()
+                                                        }
+                                                    },
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(38.dp),
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    containerBrush = if (ins.isBlocked) {
+                                                        Brush.verticalGradient(listOf(OneColors.Green, OneColors.GreenDark))
+                                                    } else {
+                                                        Brush.verticalGradient(listOf(OneColors.Red, Color(0xFFB91C1C)))
+                                                    }
+                                                ) {
+                                                    Text(
+                                                        text = if (ins.isBlocked) "Unblock" else "Block",
+                                                        color = Color.White,
+                                                        fontWeight = FontWeight.Bold,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        modifier = Modifier.align(Alignment.Center)
+                                                    )
+                                                }
+                                                LiquidGlassActionButton(
+                                                    onClick = {
+                                                        scope.launch {
+                                                            callerIdRepo.reportAsSpam(number, isScam = true, blockAlso = false)
+                                                            refreshProtection()
+                                                            Toast.makeText(this@CallDetailActivity, "Reported as Scam", Toast.LENGTH_SHORT).show()
+                                                        }
+                                                    },
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(38.dp),
+                                                    shape = RoundedCornerShape(12.dp)
+                                                ) {
+                                                    Text(
+                                                        text = "Report Scam",
+                                                        color = Color(0xFFFCA5A5),
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        modifier = Modifier.align(Alignment.Center)
+                                                    )
+                                                }
+                                                LiquidGlassActionButton(
+                                                    onClick = {
+                                                        scope.launch {
+                                                            callerIdRepo.markSafe(number)
+                                                            refreshProtection()
+                                                            Toast.makeText(this@CallDetailActivity, "Marked Safe", Toast.LENGTH_SHORT).show()
+                                                        }
+                                                    },
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(38.dp),
+                                                    shape = RoundedCornerShape(12.dp)
+                                                ) {
+                                                    Text(
+                                                        text = "Mark Safe",
+                                                        color = Color(0xFF86EFAC),
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        modifier = Modifier.align(Alignment.Center)
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }

@@ -79,6 +79,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.gamedialer.app.gamemode.GameModePrefs
+import com.gamedialer.app.protection.ScamRiskLevel
+import com.gamedialer.app.voicemail.VoicemailRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.gamedialer.app.ui.LiquidGlassActionButton
 import com.gamedialer.app.ui.LiquidGlassCard
 import com.gamedialer.app.ui.LiquidGlassPill
@@ -455,17 +461,35 @@ class InCallActivity : ComponentActivity() {
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(16.dp))
+                                val isWarning = call.riskLevel == ScamRiskLevel.HIGH_RISK_SCAM ||
+                                    call.riskLevel == ScamRiskLevel.SCAM_WARNING ||
+                                    call.riskLevel == ScamRiskLevel.SUSPECTED_SPAM
                                 LiquidGlassPill(
-                                    tintColor = OneColors.Green,
-                                    tintAlpha = 0.20f,
-                                    borderAlpha = 0.50f
+                                    tintColor = when (call.riskLevel) {
+                                        ScamRiskLevel.HIGH_RISK_SCAM, ScamRiskLevel.SCAM_WARNING -> OneColors.Red
+                                        ScamRiskLevel.SUSPECTED_SPAM -> Color(0xFFF59E0B)
+                                        else -> OneColors.Green
+                                    },
+                                    tintAlpha = if (isWarning) 0.28f else 0.20f,
+                                    borderAlpha = 0.55f
                                 ) {
                                     Text(
-                                        text = "Incoming call",
+                                        text = when {
+                                            !call.scamWarning.isNullOrBlank() -> call.scamWarning
+                                            !call.callerCategory.isNullOrBlank() && call.callerCategory != "Saved Contact" ->
+                                                "Incoming • ${call.callerCategory}"
+                                            !call.callerRegion.isNullOrBlank() -> "Incoming • ${call.callerRegion}"
+                                            else -> "Incoming call"
+                                        },
                                         style = MaterialTheme.typography.labelLarge.copy(
-                                            color = Color(0xFFA7F3D0),
+                                            color = when (call.riskLevel) {
+                                                ScamRiskLevel.HIGH_RISK_SCAM, ScamRiskLevel.SCAM_WARNING -> Color(0xFFFCA5A5)
+                                                ScamRiskLevel.SUSPECTED_SPAM -> Color(0xFFFDE68A)
+                                                else -> Color(0xFFA7F3D0)
+                                            },
                                             fontWeight = FontWeight.SemiBold
-                                        )
+                                        ),
+                                        textAlign = TextAlign.Center
                                     )
                                 }
                             } else {
@@ -845,32 +869,47 @@ class InCallActivity : ComponentActivity() {
                             ) {
                                 Column(modifier = Modifier.padding(20.dp)) {
                                     Text(
-                                        text = "Quick SMS reply",
+                                        text = "Quick SMS / Voicemail Decline",
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             color = Color.White,
                                             fontWeight = FontWeight.Bold
                                         )
                                     )
                                     Spacer(modifier = Modifier.height(12.dp))
+                                    val vmGreeting = GameModePrefs.settings.value.voicemailGreetingText
                                     listOf(
-                                        "Can't talk right now. What's up?",
-                                        "I'll call you right back.",
-                                        "Busy right now, call me later."
-                                    ).forEach { msg ->
+                                        "Voicemail Greeting: $vmGreeting" to true,
+                                        "Can't talk right now. What's up?" to false,
+                                        "I'll call you right back." to false,
+                                        "Busy right now, call me later." to false
+                                    ).forEach { (displayText, isVoicemail) ->
+                                        val payload = if (isVoicemail) vmGreeting else displayText
                                         LiquidGlassCard(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(vertical = 5.dp)
                                                 .clickable {
-                                                    CallStateStore.controller?.rejectWithMessage(msg)
+                                                    if (isVoicemail) {
+                                                        CoroutineScope(Dispatchers.IO).launch {
+                                                            VoicemailRepository(this@InCallActivity).saveMissedCallNote(
+                                                                callerName = call.callerName,
+                                                                phoneNumber = call.number,
+                                                                note = "Sent voicemail greeting: $vmGreeting",
+                                                                greetingUsed = vmGreeting
+                                                            )
+                                                        }
+                                                    }
+                                                    CallStateStore.controller?.rejectWithMessage(payload)
                                                     showSmsSheet = false
                                                 },
                                             cornerRadius = 16.dp,
                                             tintAlpha = 0.88f
                                         ) {
                                             Text(
-                                                text = msg,
-                                                style = MaterialTheme.typography.bodyMedium.copy(color = Color.White),
+                                                text = displayText,
+                                                style = MaterialTheme.typography.bodyMedium.copy(
+                                                    color = if (isVoicemail) Color(0xFF86EFAC) else Color.White
+                                                ),
                                                 modifier = Modifier.padding(14.dp)
                                             )
                                         }

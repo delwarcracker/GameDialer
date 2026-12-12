@@ -1,8 +1,8 @@
 {
-  "versionCode": 20,
-  "versionName": "2.9",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.9/GameDialer-v2.9-release.apk",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v2.9/GameDialer-v2.9-KernelSU.zip",
+  "versionCode": 21,
+  "versionName": "3.0",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.0/GameDialer-v3.0-release.apk",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.0/GameDialer-v3.0-KernelSU.zip",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "Fixes Contact Photo loading across Incoming Calls, Banner, Call History, Contacts & (i) Detail, adds exact clock timestamps + durations to Call History rows, and lists full Call History inside (i)."
+  "notes": "Major v3.0 Upgrade: Caller ID Room DB, Spam Scoring & Scam Warning Engine, Automated CallScreeningService, Voicemail Inbox & Custom Greeting, WorkManager sync, Least-Privilege Permissions, Externalized Signing, allowBackup=false, ViewModel + Navigation refactor, and Automated Tests."
 }

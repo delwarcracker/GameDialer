@@ -1,5 +1,12 @@
 # GameDialer Changelog
 
+## v3.0 (Build 21)
+- **Caller ID Database & Spam/Scam Protection Engine (`SpamProtectionEngine` + Room `CallerIdEntity`):** Pre-seeded Room database + offline multi-signal scoring (`0–100%`) identifying telemarketers (TRAI `140`/`160`), helplines (`1930`, `112`), STD/country regions, suspicious international prefixes, and robocall bursts, with live Scam/Spam badges across Incoming Full-Screen, Top Banner, Notifications, Call History, and `(i)` Detail screen (plus custom Caller ID tagging, Block, Report Scam, and Mark Safe).
+- **Automated Call Screening (`GameDialerCallScreeningService`):** Evaluates incoming calls before ringing (`Off`, `Block High-Risk Scam & Blocked`, `Silence Suspected Spam`, `Screen All Unknown Callers`) and logs screening verdicts into Room.
+- **Voicemail Inbox & Custom Greeting (`VoicemailRepository`):** Carrier visual voicemail sync, custom audio/text greeting recorder, voice note inbox (Play/Stop/Mark Read/Delete), and 1-tap Voicemail Greeting decline inside `InCallActivity`.
+- **Architecture & Background Reliability:** Refactored `MainActivity` (`1,106` → `283` lines) into MVVM (`DialerViewModel` + `DialerRepository` + `PermissionHelper` + Jetpack `NavHost`), backed by Room (`GameDialerDatabase`) and `WorkManager` periodic/on-demand sync (`CallLogAndRecordingSyncWorker`, `GameModeMaintenanceWorker`).
+- **Security, Backup & Least-Privilege Permissions:** Externalized signing credentials (`keystore.properties` / env vars) + rotated keystore password, enforced `android:allowBackup="false"` with explicit XML exclusion rules, scoped `google-services.json` + documented API restrictions (`SECURITY.md`), removed unused `WRITE_CALL_LOG` / `MODIFY_PHONE_STATE` / `GET_ACCOUNTS` / `MANAGE_OWN_CALLS` permissions, and added unit + instrumented test suites.
+
 ## v2.9 (Build 20)
 - **Universal Contact Photo Fix (`ContactPhotoHelper`):** Loads saved contact photos reliably via `PHOTO_URI`, `PHOTO_THUMBNAIL_URI`, `openContactPhotoInputStream`, and `ContactsContract.Data` BLOB fallback — now shown across **Call History**, **Contacts**, **T9 Dialpad**, **Incoming Full-Screen**, **Floating Banner**, **Notifications**, and **`(i)` Call Information**.
 - **Exact Timestamps & Talk Durations in Call History:** Every grouped row in `Calls` now clearly displays the exact call clock time (`hh:mm a` / date), relative time, and talk duration (`1m 24s`, `45s`).
