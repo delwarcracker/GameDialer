@@ -1,5 +1,18 @@
 # GameDialer Changelog
 
+## v3.2 (Build 23)
+- **Polished Full-Screen Incoming & Active Call UI (`InCallActivity`):**
+  - Redesigned tactile glass control dock with larger **88dp** Answer / Decline buttons, **74dp** 3x2 grid action buttons, **62dp** End Call pill, **124dp** caller avatar with animated pulsing halo, gradient ambient backdrop, caller metadata status pills, and guarded swipe-up minimize-to-Dynamic-Island gesture (triggers only at scroll boundary).
+- **Telecom, Recording & Notification Stability:**
+  - **Reliable Full-Screen Expand Fallback (`FloatingCallBannerManager`):** Uses `PendingIntent` + Android 14+ `MODE_BACKGROUND_ACTIVITY_START_ALLOWED` when expanding from Dynamic Island or when overlay attachment fails.
+  - **Call State & Audio Routing Reliability (`GameDialerInCallService` + `CallStateStore`):** Added async recording race guard across stop/disconnect, reverted optimistic audio route on Telecom `OutcomeReceiver.onError`, demoted microphone FGS type when recording stops, gated auto-speaker to incoming ring transitions, hid Mute/Speaker notification buttons during ringing, and prevented `BannerPreviewController` from hijacking active calls or running `MediaRecorder` I/O on the main thread.
+  - **Cold-Start SIM Picker & Photo Safety (`MainActivity`, `ContactPhotoHelper`, `CallRecorderManager`):** Fixed empty `SimAccountInfo` state on cold start and added bounded `inSampleSize` BLOB photo decoding + safe `MediaRecorder.release()` cleanup.
+- **Data, Voicemail, Game Mode & UI Hardening:**
+  - **Contacts & CallLog Sync (`DialerRepository`):** Syncs Room cache accurately even when device contacts/call log are cleared (`querySucceeded`), resolves numeric `SubscriptionManager` IDs for SIM save locations, and updates only the target `Phone` row (`Data._ID`) on multi-number contact edits.
+  - **Voicemail Custom Greeting Controls (`VoicemailRepository`, `ProtectionAndVoicemailUi`, `DialerViewModel`):** Prunes deleted system voicemails safely and adds **Play / Stop / Delete** controls for custom recorded voicemail greetings.
+  - **Game Mode & OTA Integrity (`GameModePrefs`, `AppUpdateChecker`, `service.sh`):** Added `didOwnAppForegroundAfterExit()` guard with IME exclusion, prevented OTA downgrade on KernelSU reboot (`-ge` version check), enforced HTTPS redirects and strict release URL checks on `/releases/latest` fallback.
+  - **Compose Screens, Lint & Tests:** Fixed ViewModel reload/playback race guards (`AtomicInteger` generations), `CallsScreen` swipe state & duration display, `ContactsScreen` empty-state flicker + scrollable A–Z rail, `RecordingsScreen` non-destructive refresh, `SetupScreen` `BackHandler` + searchable full app list, Contact delete confirmation dialog, `0` Android Lint errors, and expanded unit/UI tests (**47/47** passing).
+
 ## v3.1 (Build 22)
 - **Obsidian Gaming UI Redesign & Modular Screens (`DialerNavHost` + `ObsidianComponents`):** Complete Obsidian design system across **Calls**, **Contacts**, **Recordings**, and **Setup** with fast `120ms` tab transitions, categorized Setup sections (`Appearance`, `Game Mode`, `Call Recording`, `Permissions & Privacy`, `Spam Protection`, `About & Updates`), compact `About` trigger pill, segmented Call History filter chips (`All`, `Missed`, `Incoming`, `Outgoing`, `Spam`), swipe-to-call / swipe-to-delete history actions, and redesigned **Auth & Sync**, **Protection Manager**, and **`(i)` Call Detail** screens.
 - **Punch-Hole Dynamic Island (Portrait & Landscape Top-Center):**

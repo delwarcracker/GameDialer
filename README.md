@@ -17,11 +17,11 @@
     </a>
   </p>
   <p>
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.1/GameDialer-v3.1-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.1/GameDialer-v3.1-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.1)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.2)</strong></a>
     &nbsp;•&nbsp;
     <a href="https://github.com/delwarcracker/GameDialer/releases"><strong>📦 All Releases</strong></a>
     &nbsp;•&nbsp;
@@ -29,7 +29,7 @@
   </p>
 </div>
 
-> **🔥 Highlighted Core Purpose:** Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.1** keeps calls inside an iOS-style **Punch-Hole Dynamic Island** (top-center in both portrait & landscape) while gaming (`Game Mode ON`), auto-detects when games open/close, supports **Dual-SIM & Speed Dial**, records **2-way calls** (KernelSU Root & Non-Root) inline with call history, blocks fraud with **Caller ID + Spam/Scam Warnings + Call Screening**, and manages **Voicemail** — all with `allowBackup="false"` and SHA-256 verified OTA updates.
+> **🔥 Highlighted Core Purpose:** Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.2** keeps calls inside an iOS-style **Punch-Hole Dynamic Island** (top-center in both portrait & landscape) while gaming (`Game Mode ON`), auto-detects when games open/close, supports **Dual-SIM & Speed Dial**, records **2-way calls** (KernelSU Root & Non-Root) inline with call history, blocks fraud with **Caller ID + Spam/Scam Warnings + Call Screening**, and manages **Voicemail** — all with `allowBackup="false"` and SHA-256 verified OTA updates.
 
 ---
 
@@ -105,8 +105,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
 
 | Device Type | Which File to Download | How to Install |
 | :--- | :--- | :--- |
-| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.1-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.1/GameDialer-v3.1-release.apk) | Install the APK directly, open **Setup**, and set GameDialer as your **Default Phone App**. |
-| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.1-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.1/GameDialer-v3.1-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
+| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.2-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-release.apk) | Install the APK directly, open **Setup**, and set GameDialer as your **Default Phone App**. |
+| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.2-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
 
 ### Recommended Setup Checklist (Especially Non-Root Vivo / iQOO / Xiaomi / Realme)
 1. Open **Setup** tab → set **Default phone app**, **Automated call screening**, and allow **Phone / Contacts / Notifications**.
@@ -127,8 +127,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
   </a>
 </p>
 
-- 🚀 [**Open Latest Release (`v3.1` — Build 22)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
-- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.1`, `v3.0`, `v2.9`…) was published
+- 🚀 [**Open Latest Release (`v3.2` — Build 23)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
+- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.2`, `v3.1`, `v3.0`, `v2.9`…) was published
 
 ---
 
