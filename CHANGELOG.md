@@ -1,0 +1,66 @@
+# GameDialer Changelog
+
+## v3.1 (Build 22)
+- **Obsidian Gaming UI Redesign & Modular Screens (`DialerNavHost` + `ObsidianComponents`):** Complete Obsidian design system across **Calls**, **Contacts**, **Recordings**, and **Setup** with fast `120ms` tab transitions, categorized Setup sections (`Appearance`, `Game Mode`, `Call Recording`, `Permissions & Privacy`, `Spam Protection`, `About & Updates`), compact `About` trigger pill, segmented Call History filter chips (`All`, `Missed`, `Incoming`, `Outgoing`, `Spam`), swipe-to-call / swipe-to-delete history actions, and redesigned **Auth & Sync**, **Protection Manager**, and **`(i)` Call Detail** screens.
+- **Punch-Hole Dynamic Island (Portrait & Landscape Top-Center):**
+  - Wraps compact call pill cleanly around the camera cutout in **Portrait** and stays anchored **Top-Center** (`Gravity.TOP or Gravity.CENTER_HORIZONTAL`) in **Landscape** with automatic geometry updates on screen rotation and zero status-bar overlap.
+  - Smooth shrink-to-island morph animation when swiping up or pressing Home/Back from Full-Screen Call UI, live `~30fps` waveform visualizer, single-tap expand/collapse pill, call-waiting (`Decline` / `Hold & Answer`) + multi-call (`Swap` / `Merge`) controls directly inside the Dynamic Island.
+- **Full-Screen Call UI, Dual-SIM & Conference Upgrade (`InCallActivity` + `SimAccountHelper`):**
+  - Dual-SIM support (`SimPickerDialog`, per-number/preferred SIM resolution, SIM badges in history & add-call), Speed Dial (`2`–`9`) & long-press `1` Voicemail dialing, conference participant split/disconnect controls, contact-backed **Add Another Call** sheet (with photos, Favorites chip, and T9 keypad search), custom Quick-Reply SMS templates, and background missed-call notifications with `Call Back` / `Message`.
+- **T9 Search, Contacts Save Account Picker & Inline Call History Recordings:**
+  - Fixed T9 dialpad search filtering and persisted T9 results smoothly even when collapsing/expanding the dialpad sheet.
+  - Added account/storage location selector when creating contacts (**Google**, **SIM Card**, or **Device / Phone** storage).
+  - Merged call recordings inline directly beneath their matching call entry inside the **`(i)` Call Information** chronological timeline (`matchesCallFields`), plus `FileProvider`-backed recording sharing and delete support.
+- **Auto Game Mode Engine Reliability (`GameModePrefs` + `GameModeTileService`):**
+  - Hardened foreground game auto-detection, exit restoration, system app exclusions, screen lock/unlock, reboot/process-death state recovery, missing Usage Access handling, and stale `UsageStats` filtering so Game Mode toggles accurately only when games open/close.
+- **Database, Security & Concurrency Hardening:**
+  - **Safe Room Migrations (`GameDialerDatabase`):** Removed destructive fallback in production, added versioned migrations + startup integrity verification preserving all call history, Caller ID/spam rules, voicemail records, and recording metadata across updates.
+  - **Call Screening Deadline & Exactly-Once Guard (`GameDialerCallScreeningService`):** Added coroutine deadline + atomic once-guard + exception-safe fallback so `respondToCall()` responds reliably before background DB logging completes.
+  - **Recording & Caller ID Safety (`CallRecorderManager`, `DialerRepository`, `SpamProtectionEngine`, `AppUpdateChecker`):** Protected against MediaStore `openOutputStream` failures before deleting temp recordings, preserved cached recording metadata when MediaStore queries fail, enforced explicit allowlist state (`Mark Safe` vs `Unblock`), and added OTA **SHA-256 checksum verification** for downloaded APK & KernelSU ZIP packages.
+- **Public Release Hygiene:** Removed source code, Firebase config (`google-services.json`), and signing credentials from the public GitHub repository; repository hosts public releases, changelogs, and OTA manifests (`update.json` / `module_update.json`).
+
+## v3.0 (Build 21)
+- **Caller ID Database & Spam/Scam Protection Engine (`SpamProtectionEngine` + Room `CallerIdEntity`):** Pre-seeded Room database + offline multi-signal scoring (`0–100%`) identifying telemarketers (TRAI `140`/`160`), helplines (`1930`, `112`), STD/country regions, suspicious international prefixes, and robocall bursts, with live Scam/Spam badges across Incoming Full-Screen, Top Banner, Notifications, Call History, and `(i)` Detail screen (plus custom Caller ID tagging, Block, Report Scam, and Mark Safe).
+- **Automated Call Screening (`GameDialerCallScreeningService`):** Evaluates incoming calls before ringing (`Off`, `Block High-Risk Scam & Blocked`, `Silence Suspected Spam`, `Screen All Unknown Callers`) and logs screening verdicts into Room.
+- **Voicemail Inbox & Custom Greeting (`VoicemailRepository`):** Carrier visual voicemail sync, custom audio/text greeting recorder, voice note inbox (Play/Stop/Mark Read/Delete), and 1-tap Voicemail Greeting decline inside `InCallActivity`.
+- **Architecture & Background Reliability:** Refactored `MainActivity` (`1,106` → `283` lines) into MVVM (`DialerViewModel` + `DialerRepository` + `PermissionHelper` + Jetpack `NavHost`), backed by Room (`GameDialerDatabase`) and `WorkManager` periodic/on-demand sync (`CallLogAndRecordingSyncWorker`, `GameModeMaintenanceWorker`).
+- **Security, Backup & Least-Privilege Permissions:** Externalized signing credentials (`keystore.properties` / env vars) + rotated keystore password, enforced `android:allowBackup="false"` with explicit XML exclusion rules, scoped `google-services.json` + documented API restrictions (`SECURITY.md`), removed unused `WRITE_CALL_LOG` / `MODIFY_PHONE_STATE` / `GET_ACCOUNTS` / `MANAGE_OWN_CALLS` permissions, and added unit + instrumented test suites.
+
+## v2.9 (Build 20)
+- **Universal Contact Photo Fix (`ContactPhotoHelper`):** Loads saved contact photos reliably via `PHOTO_URI`, `PHOTO_THUMBNAIL_URI`, `openContactPhotoInputStream`, and `ContactsContract.Data` BLOB fallback — now shown across **Call History**, **Contacts**, **T9 Dialpad**, **Incoming Full-Screen**, **Floating Banner**, **Notifications**, and **`(i)` Call Information**.
+- **Exact Timestamps & Talk Durations in Call History:** Every grouped row in `Calls` now clearly displays the exact call clock time (`hh:mm a` / date), relative time, and talk duration (`1m 24s`, `45s`).
+- **Full Per-Contact Call History in `(i)` Screen:** Tapping `(i)` opens the complete chronological call log for that number with every call's type (`Incoming` / `Outgoing` / `Missed` / `Rejected`), exact timestamp, talk duration pill, and total call summary alongside Call Recordings.
+- **Instant In-App Update Detection:** Bypasses `raw.githubusercontent.com`'s 5-minute CDN cache via live `/releases/latest` tag + GitHub API lookup with `useCaches = false`, `Cache-Control: no-cache`, and automatic `ON_RESUME` update re-checks.
+
+## v2.8 (Build 19)
+- **Incoming Call Contact Photo (Full-Screen & Banner):** Displays saved contact photo inside the ring-bordered avatar circle on Full-Screen calls, as a small circular avatar on the left of the Game Mode Floating Banner, and in incoming CallStyle notifications.
+- **Grouped Call History with Count `(N)`:** Multiple calls from the same number now combine into a single clean row with the repeat count in brackets next to the caller name/number (e.g., `Home Minister (5)`).
+- **Silence Incoming Call via Volume or Power Button:** Pressing Volume Up, Volume Down, or the Power button during an incoming call immediately silences both ringtone and vibration across Ring, Vibrate, and Silent modes (`InCallService.onSilenceRinger()`, `InCallActivity.dispatchKeyEvent()`, plus `VOLUME_CHANGED` / `SCREEN_OFF` listeners).
+
+## v2.7 (Build 18)
+- **Non-Root Call Recording Crash Fix (iQOO 9 / Vivo / Android 14–15):** Skipped unnecessary `startForeground(PHONE_CALL | MICROPHONE)` promotion on non-rooted devices (`!hasCaptureAudioOutput`), skipped restricted `VOICE_CALL` source on non-rooted devices, and guarded `MediaRecorder(useContext)` creation cleanly inside `try/catch(Throwable)`.
+- **Rooted Devices Preserved 100%:** Rooted KernelSU/Magisk priv-app installations continue using privileged `startForeground` + `VOICE_CALL` internal 2-way recording unchanged.
+
+## v2.6 (Build 17)
+- **Non-Root APK (`GameDialer-v2.6-release.apk`) vs Root ZIP (`GameDialer-v2.6-KernelSU.zip`):** Clear labels in Update Pop-up, About dialog, and Setup screen (`APK (Non-Root)` vs `Root (.zip)` for KernelSU/Magisk).
+- **iQOO / Vivo Funtouch OS & Non-Root Incoming Call Crash Fix:** Removed unnecessary `startForeground()` from `InCallService.onCallAdded()` (preventing async `RemoteServiceException` / `BadForegroundServiceNotificationException` crashes on Android 14/15).
+- **Official `NotificationCompat.CallStyle` + Bitmap `RemoteViews`:** Uses native `CallStyle.forIncomingCall` when Game Mode is OFF and rasterizes all notification icons to Bitmaps (no XML VectorDrawable inflation crashes in SystemUI).
+- **Full-Screen Intent & OEM Setup Helpers:** Added Android 14+ `USE_FULL_SCREEN_INTENT` check/shortcut and Vivo/iQOO `Autostart & Background Pop-up` settings helper in Setup.
+
+## v2.5 (Build 16)
+- **Non-Rooted Incoming Call Crash Fix:** Fixed `InCallService` background `FOREGROUND_SERVICE_TYPE_MICROPHONE` crash and `RemoteViews` `setBackgroundResource` notification exception on Android 13/14/15 non-rooted devices.
+- **Always-Visible Incoming Call UI:** Added `IMPORTANCE_HIGH` (silent) incoming call channel + `fullScreenIntent` (when Game Mode is OFF) + Heads-Up Banner fallback (when Overlay permission is missing in Game Mode) + `ActivityOptions` background launch support.
+- **Android 14/15 Ringer & Safety Hardening:** Added `MANAGE_OWN_CALLS`, `ContextCompat.RECEIVER_EXPORTED` in `CallRingerManager`, and full exception guards across Telecom callbacks.
+
+## v2.4 (Build 15)
+- **KernelSU & Magisk Native Update Support:** Added `updateJson` in `module.prop` (`module_update.json`) so KernelSU Manager and Magisk Manager show an **Update** button directly in Modules to flash new releases.
+- **Startup Update Pop-Up:** App automatically checks GitHub `update.json` at launch and displays an update pop-up when a new release is available.
+- **Direct In-App Download (No Chrome):** Update APK and KernelSU `.zip` download directly into your phone's `Download/` folder with live progress %.
+
+## v2.3 (Build 14)
+- **App Theme Selector:** 5 Liquid Glass themes (`Obsidian`, `Emerald`, `Ocean`, `Violet`, `Crimson`).
+- **Dialpad Number Box with Copy/Paste:** Typed number display moved directly above the number pad with one-tap Paste, Copy, and Clear buttons.
+- **Google Account Sync Crash Fix:** Safe in-app Google Account Sync & `.vcf`/`.csv` import dialog.
+
+## v2.2 (Build 13)
+- Auto Game Mode detection (`UsageStatsManager` + `AccessibilityService`), Saved Contact name priority over CNAP ID, GitHub Updater & Credits (`Delwar Hussain` / `@delwarcracker`).

@@ -1,0 +1,10 @@
+{
+  "versionCode": 22,
+  "versionName": "3.1",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.1/GameDialer-v3.1-release.apk",
+  "apkSha256": "56f69faf12a9dfb1a083609020d20a07cd1db8b4113b3956d73623334b50ecef",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.1/GameDialer-v3.1-KernelSU.zip",
+  "kernelsuZipSha256": "8a9bc71c77db0dfa2973a20e5fbca9ebd6c09a9fdaee3de0392920a8eb0f83f1",
+  "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
+  "notes": "v3.1 (Build 22): Complete Obsidian UI Redesign, Punch-Hole & Top-Center Landscape Dynamic Island, Dual-SIM & Speed Dial, Contact Save Account Picker (Google/SIM/Phone), Inline Call Detail Recordings, Fixed T9 Search, Reliable Auto Game Mode, Safe Room Migrations, Call Screening Deadline & SHA-256 Verified OTA."
+}
