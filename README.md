@@ -29,7 +29,7 @@
   </p>
 </div>
 
-> **🔥 Highlighted Core Purpose:** Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.2** keeps calls inside an iOS-style **Punch-Hole Dynamic Island** (top-center in both portrait & landscape) while gaming (`Game Mode ON`), auto-detects when games open/close, supports **Dual-SIM & Speed Dial**, records **2-way calls** (KernelSU Root & Non-Root) inline with call history, blocks fraud with **Caller ID + Spam/Scam Warnings + Call Screening**, and manages **Voicemail** — all with `allowBackup="false"` and SHA-256 verified OTA updates.
+> **🔥 Highlighted Core Purpose:** Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.2** keeps calls inside an iOS-style **Punch-Hole Dynamic Island** (top-center in both portrait & landscape) while gaming (`Game Mode ON`), auto-detects when games open/close, supports **Dual-SIM, Speed Dial & Group Call Merging (2–4+ Callers Conversation Mode)**, records **2-way calls** (KernelSU Root & Non-Root) inline with call history, blocks fraud with **Caller ID + Spam/Scam Warnings + Call Screening**, and manages **Voicemail** — all with `allowBackup="false"` and SHA-256 verified OTA updates.
 
 ---
 

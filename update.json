@@ -2,9 +2,9 @@
   "versionCode": 23,
   "versionName": "3.2",
   "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-release.apk",
-  "apkSha256": "9b8086eb5fb762aa8ea552d26a194b96bbf500dce759136cfdbed71a3773c870",
+  "apkSha256": "ca9f70415405e0cb42e93179cf5861153dda2eac257137b0cf2e5df1ed37d7b8",
   "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-KernelSU.zip",
-  "kernelsuZipSha256": "f401ce9c94f6155df7a9c1f7d80fd88cba59c88249dea6e0d39b9139356d50a9",
+  "kernelsuZipSha256": "fee6f5a5edd4e3d0bee86d48a75e3d9d7da5d2e18eb8a9003c75774a7a456c5a",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "v3.2 (Build 23): Polished Full-Screen Incoming & Active Call Glass UI (88dp Answer/Decline, 74dp action grid, 124dp pulsing avatar halo), Full-Screen expand fallback & Telecom audio route error rollback, Safe Contacts/CallLog empty cache sync & multi-number edit fix, Voicemail custom greeting Play/Delete, Game Mode & OTA hardening, 0 Lint errors, 47/47 unit tests."
+  "notes": "v3.2 (Build 23): Group Call Conversation Mode & Multi-Call Merge Fix (2–4+ callers via VoLTE conferenceableCalls, CAPABILITY_MERGE_CONFERENCE, 3rd/4th caller conference merge, live Group Conversation card + Manage/Split/Add Caller), Polished Full-Screen In-Call Glass UI (88dp Answer/Decline, 74dp action grid, 124dp pulsing avatar), Telecom & Dynamic Island stability, Safe Contacts/CallLog/Voicemail greeting playback, Game Mode & OTA hardening, 0 Lint errors, 52/52 unit tests."
 }

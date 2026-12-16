@@ -1,6 +1,9 @@
 # GameDialer Changelog
 
 ## v3.2 (Build 23)
+- **Group Call / Conversation Mode & Multi-Call Merge Fix (2, 3, 4+ Callers):**
+  - **Real VoLTE / IMS + GSM Merge Support (`ConferenceCallLogic` + `GameDialerInCallService`):** Fixed missing Merge button when Android VoLTE/IMS uses `conferenceableCalls` or omits `CAPABILITY_MERGE_CONFERENCE`, added `onParentChanged` & `onConferenceableCallsChanged` callbacks, filtered child conference calls (`parent != null`) out of top-level call slots, fixed merging **3rd & 4th callers** onto an active/held Group Conference (`mergeConference()` + `conference()` fallback), and properly labeled held conferences as `Group Call (N)`.
+  - **Group Conversation Mode UI (`InCallActivity` + `FloatingCallBannerManager` + `BannerPreviewController`):** Prominent `READY TO MERGE` banner with side-by-side **Swap** & **Merge Calls / Merge to Group** controls, live **GROUP CONVERSATION • N CALLERS** participant chips card, dedicated **Manage / Split (1-on-1)** & **+ Add Caller** buttons, updated **Group Conversation** management sheet, Dynamic Island `GROUP N` status pill, and multi-caller group support in Preview mode.
 - **Polished Full-Screen Incoming & Active Call UI (`InCallActivity`):**
   - Redesigned tactile glass control dock with larger **88dp** Answer / Decline buttons, **74dp** 3x2 grid action buttons, **62dp** End Call pill, **124dp** caller avatar with animated pulsing halo, gradient ambient backdrop, caller metadata status pills, and guarded swipe-up minimize-to-Dynamic-Island gesture (triggers only at scroll boundary).
 - **Telecom, Recording & Notification Stability:**
