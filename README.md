@@ -17,11 +17,11 @@
     </a>
   </p>
   <p>
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.3/GameDialer-v3.3-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.3/GameDialer-v3.3-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.2)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.3)</strong></a>
     &nbsp;•&nbsp;
     <a href="https://github.com/delwarcracker/GameDialer/releases"><strong>📦 All Releases</strong></a>
     &nbsp;•&nbsp;
@@ -29,7 +29,7 @@
   </p>
 </div>
 
-> **🔥 Highlighted Core Purpose:** Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.2** keeps calls inside an iOS-style **Punch-Hole Dynamic Island** (top-center in both portrait & landscape) while gaming (`Game Mode ON`), auto-detects when games open/close, supports **Dual-SIM, Speed Dial & Group Call Merging (2–4+ Callers Conversation Mode)**, records **2-way calls** (KernelSU Root & Non-Root) inline with call history, blocks fraud with **Caller ID + Spam/Scam Warnings + Call Screening**, and manages **Voicemail** — all with `allowBackup="false"` and SHA-256 verified OTA updates.
+> **🔥 Highlighted Core Purpose (`v3.3` — This week's last update):** Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.3** keeps calls inside an iOS-style **Punch-Hole Dynamic Island** (top-center in both portrait & landscape) while gaming (`Game Mode ON`), always wakes & opens **Full-Screen Call UI over the Lock Screen** when you're not gaming, backs up settings to your own **Google Drive**, protects recordings with a **4-Digit Vault PIN + Email Recovery**, syncs live **Community Spam Intel via Cloud Firestore**, supports **Swipe-to-Answer**, **Post-Call Summary**, **Dual-SIM, Speed Dial & Group Call Merging (2–4+ Callers)**, and verifies every OTA update with SHA-256.
 
 ---
 
@@ -80,19 +80,22 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
 - **Notification Shade, Missed-Call Actions & Proximity Controls:**
   - Matching Android 14/15 `CallStyle` controls, **Waiting Call** notification actions, background **Missed-Call** notifications (`Call Back` / `Message`), Volume/Power incoming call silence, and ear proximity screen-off.
 
-### 🛡️ Caller ID, Spam Scoring, Scam Protection & Screening (`New in v3.0`)
-- **Offline Privacy-First Caller ID Database (Room DB):** Pre-seeded with verified public helplines (`1930` Cybercrime, `112`, `100`, `108`, `1091`, `139`, `198`), TRAI `140` / `160` telemarketing & BFSI series, toll-free prefixes, India STD/mobile & international region lookup, plus custom Caller ID tagging inside **`(i)`**.
-- **Real-Time Spam Scoring (`0–100%`) & Scam Warnings:** Multi-signal engine scores telemarketing prefixes, high-risk international VoIP/Wangiri prefixes, spoof digit patterns, 30-minute robocall bursts, and user reports — showing **`SCAM ALERT` / `SCAM RISK` / `SPAM %`** warnings on **Incoming Full-Screen**, **Floating Banner**, **Notifications**, **Call History**, and **`(i)` Call Detail**.
-- **Automated Call Screening (`CallScreeningService`):** Screens incoming calls **before ringing** with 4 configurable policies (`Off`, `Block High-Risk Scam & Blocked`, `Silence Suspected Spam`, `Screen All Unknown Callers`) plus 1-tap `Block`, `Report Scam`, and `Mark Safe`.
+### 🛡️ Caller ID, Live Community Spam Sync, Scam Protection & Screening (`Upgraded in v3.3`)
+- **Offline Privacy-First Caller ID Database (Room DB) + Live Cloud Firestore Community Sync (`New in v3.3`):** Pre-seeded with verified public helplines (`1930` Cybercrime, `112`, `100`, `108`, `1091`, `139`, `198`), TRAI `140` / `160` telemarketing & BFSI series, toll-free prefixes, India STD/mobile & international region lookup, custom Caller ID tagging inside **`(i)`**, and real-time authenticated community spam reporting & consensus sync backed by Cloud Firestore rules.
+- **Real-Time Spam Scoring (`0–100%`) & Scam Warnings:** Multi-signal engine scores telemarketing prefixes, high-risk international VoIP/Wangiri prefixes, spoof digit patterns, 30-minute robocall bursts, and community consensus reports — showing **`SCAM ALERT` / `SCAM RISK` / `SPAM %`** warnings on **Incoming Full-Screen**, **Floating Banner**, **Notifications**, **Call History**, and **`(i)` Call Detail**.
+- **Automated Call Screening (`CallScreeningService`) & Post-Call Summary (`New in v3.3`):** Zero-network `CallScreeningService` evaluates incoming calls **before ringing** (`Allow All`, `Warning Only`, `Smart Blocking`, `Maximum Protection`), while the unlocked **Post-Call Summary Sheet** gives 1-tap Call Back, Details/Save, WhatsApp, Report Spam / Mark Safe, and Listen Recording.
 
-### 📞 Contacts, Call History, Recording & Voicemail
-- **Universal Contact Photos & Storage Picker (`New in v3.1`):** Loads high-res & thumbnail contact avatars reliably everywhere, lets you save new contacts directly to **Google**, **SIM**, or **Phone** storage, and provides an **A–Z Jump Rail** + **Favorites** filter.
-- **Grouped Call History & `(i)` Inline Recordings (`Improved in v3.1`):** Combines repeated calls into one row `(5)`, supports swipe-to-call / swipe-to-delete + filter chips (`All`, `Missed`, `Incoming`, `Outgoing`, `Spam`), and tapping **`(i)`** opens the chronological timeline with **call recordings merged inline directly under each matching call** (play, share via `FileProvider`, delete).
-- **2-Way Call Recording & Built-In Audio Player:**
+### 🔒 Vault PIN, Google Drive Backup, Contacts, Call History & Recording (`New in v3.3`)
+- **Lock-Screen Full-Screen Incoming Call + Swipe-to-Answer:** Wakes locked screens directly into Full-Screen Call UI (never degrading to tiny lock-screen notifications unless Game Mode is active), with an optional pocket-safe **Swipe-to-Answer / Decline Dock**.
+- **4-Digit Recording Vault PIN & Email Recovery:** Keeps call history rows, timestamps, durations, and inline recordings visible while requiring your Vault PIN once per session before playing, seeking, sharing, or deleting audio (auto-relocks on app exit); includes mandatory Firebase Email binding, Forgot-PIN email verification/reset, and Setup Current-PIN + Remove confirmations.
+- **Per-User Google Drive Backup & Restore:** Back up and restore Spam Rules, Caller-ID tags, Speed Dial, Quick SMS templates, and dialer preferences to your own Google Drive (`GameDialer-Backup.json`) or portable Local JSON files (**Setup → Appearance**).
+- **Universal Contact Photos, Storage Picker & Compact Duplicate Merger:** Loads high-res & thumbnail contact avatars reliably everywhere, saves new contacts directly to **Google**, **SIM**, or **Phone** storage, and cleans duplicate numbers in a compact one-tap **Merge** dialog.
+- **Grouped Call History, Pro Player (`1x/1.5x/2x`), Search & WhatsApp/Telegram Shortcuts:** Combines repeated calls into one row `(5)`, opens chronological call history + inline recordings + **WhatsApp / Telegram** quick chat actions inside **`(i)`**, and features recording Search + interactive Seekbar + speed controls.
+- **2-Way Call Recording & Voicemail:**
   - **Root (`KernelSU / Magisk`):** Installs into `/system/priv-app` with `CAPTURE_AUDIO_OUTPUT` for internal 2-way `VOICE_CALL` recording.
   - **Non-Root Fallback:** Supports `VOICE_RECOGNITION` / `MIC` recording with Accessibility Helper & Auto-Speaker toggle.
 - **Voicemail Inbox & Custom Greeting:** Carrier Visual Voicemail sync (`VoicemailContract`), custom text & audio greeting recorder, voice memo recorder, Play/Stop, Mark Read, Delete, and 1-tap Voicemail Greeting decline.
-- **Unlimited Contacts, Fixed T9 Dialpad & Optional Sync:** Loads full contact lists without caps, keeps T9 search active when collapsing the keypad sheet, prioritizes saved names over carrier CNAP, includes Paste/Copy/Clear, and supports optional **Firebase Sign-In/Sign-Up** + **Google / `.vcf` / `.csv` Contacts Import**.
+- **Unlimited Contacts, Fixed T9 Dialpad & Dynamic Island Theme Sync:** Loads full contact lists without caps, keeps T9 search active when collapsing the keypad sheet, syncs Dynamic Island accents across all 5 Obsidian themes, and supports **Google / `.vcf` / `.csv` Contacts Import**.
 
 ### 🔄 Instant Updates, Architecture & Security
 - **SHA-256 Verified In-App Direct Updater:** Resolves `/releases/latest` without CDN delay, verifies **SHA-256 checksums** before launching installer, downloads APK/Root `.zip` straight to `Download/`, and updates natively in KernelSU/Magisk.
@@ -105,8 +108,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
 
 | Device Type | Which File to Download | How to Install |
 | :--- | :--- | :--- |
-| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.2-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-release.apk) | Install the APK directly, open **Setup**, and set GameDialer as your **Default Phone App**. |
-| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.2-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
+| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.3-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.3/GameDialer-v3.3-release.apk) | Install the APK directly, open **Setup**, and set GameDialer as your **Default Phone App**. |
+| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.3-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.3/GameDialer-v3.3-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
 
 ### Recommended Setup Checklist (Especially Non-Root Vivo / iQOO / Xiaomi / Realme)
 1. Open **Setup** tab → set **Default phone app**, **Automated call screening**, and allow **Phone / Contacts / Notifications**.
@@ -127,8 +130,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
   </a>
 </p>
 
-- 🚀 [**Open Latest Release (`v3.2` — Build 23)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
-- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.2`, `v3.1`, `v3.0`, `v2.9`…) was published
+- 🚀 [**Open Latest Release (`v3.3` — Build 24 • This week's last update)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
+- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.3`, `v3.2`, `v3.1`, `v3.0`, `v2.9`…) was published
 
 ---
 

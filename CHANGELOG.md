@@ -1,6 +1,43 @@
 # GameDialer Changelog
 
-## v3.2 (Build 23)
+## v3.3 (Build 24 — Live Firebase Community Sync, Google Drive Backup & Vault Security Upgrades)
+> **Notice:** **This week's last update.** Thank you for testing and all the feedback!
+
+- **Lock-Screen Full-Screen Incoming Call Fix (`GameModePrefs` + `GameDialerInCallService` + `InCallActivity`):**
+  - Locked or screen-off phones now reliably wake via `SCREEN_BRIGHT_WAKE_LOCK | ACQUIRE_CAUSES_WAKEUP` and launch `InCallActivity` directly over Keyguard (`isScreenLockedOrOff`), even on Android 14–16 when full-screen intent is restricted — while reserving the Floating Call Banner strictly for unlocked active gaming / Game Mode.
+- **Live Firebase Cloud Firestore Community Spam Database (`FirestoreCommunitySyncClient` + `firestore.rules`):**
+  - **Live Spark-Plan Community Spam Database (`community_votes`):** Authenticated users automatically publish spam/scam reports and sync verified multi-reporter consensus reports via Cloud Firestore (`firelogin-app-20261209`) with strict 1-vote-per-UID-per-number `firestore.rules` protection and offline-first Room caching (plus ready-to-deploy `functions/` & `storage.rules` templates for future Blaze upgrades).
+- **Per-User Google Drive Cloud Backup & Local JSON Export/Import (`GoogleDriveBackupClient` + `GameDialerBackupManager`):**
+  - Back up and restore Spam Rules, Caller-ID tags, Speed Dial slots, Quick SMS templates, and dialer preferences directly to your own **Google Drive (`GameDialer-Backup.json`)** using Play Services OAuth (`drive.file` scope — zero Firebase storage cost), alongside portable Local JSON Export/Import (**Setup → Appearance**).
+- **Recording Vault PIN Lock Across Recordings & Call History (`RecordingVaultGate` + `CallDetailActivity` + `RecordingsScreen` + `GameModePrefs`):**
+  - Call History rows, exact timestamps, call durations, and inline call recordings remain visible for fast reference, while tapping **Play, Seek, Share, or Delete** requires unlocking your 4-digit `SHA-256` hashed Vault PIN **once per app session** (automatically relocking whenever the app closes or is swiped away from Recents).
+- **Mandatory Firebase Account Binding, Forgot PIN Email Recovery & Setup Security Confirmation (`VaultPinSetupDialog` + `VaultPinRecoveryDialog`):**
+  - Setting a Recording Vault PIN requires signing in with your Email / Google Firebase account for recovery (`vaultRecoveryEmail` / `vaultRecoveryUid`).
+  - Forgot-PIN recovery supports re-verifying via **Email & Password**, **Google Sign-In**, or **Send Reset Email** directly from the unlock prompt.
+  - Setup PIN management strictly enforces **Current PIN verification**, **Confirm PIN matching**, and a **2-step Remove Confirmation** so nobody can bypass or reset your lock from Settings.
+- **Swipe-to-Answer / Decline & Post-Call Summary Sheet (`SwipeToAnswerDock` + `PostCallSummarySheet` + `CallStateStore`):**
+  - Optional pocket-safe horizontal slide-to-answer/decline dock (**Setup → Game Mode → Swipe to Answer Calls**) alongside large Answer/Decline buttons.
+  - Shows Call Duration, Spam Risk Badge, and 1-tap **Call Back**, **Details / Save**, **WhatsApp**, **Report Spam / Mark Safe**, and **Listen Recording** actions when a call ends while unlocked.
+- **Pro Audio Player, Compact Duplicate Contact Merger, Social Shortcuts & Dynamic Island Theme Sync:**
+  - Upgraded Recordings tab with real-time **Search Bar**, interactive **Seekbar Slider** + live duration timer, and **`1x / 1.5x / 2x` Speed Toggle**.
+  - Compact `92%`-width **Clean Duplicates** dialog (`DuplicateContactsFinder` + `DuplicateContactsDialog`) with crisp `Merge (N)` controls and prominent phone numbers, **WhatsApp & Telegram** shortcuts inside **`(i)` Call Detail**, and Dynamic Island accent/background theme sync across all 5 Obsidian themes (`bannerPaletteForTheme`).
+- **Verification Quality:**
+  - Verified with **70/70** passing unit tests across `14` test suites, **0** Android Lint errors, and v2 APK signature verification (`apksigner verify`).
+
+## v3.2 (Build 23 — Truecaller-Grade Spam & Scam Protection Upgrade)
+- **Production-Grade Spam & Scam Detection Engine (`SpamProtectionEngine` + `ScamPatternAnalyzer` + `PhoneProtectionModels`):**
+  - **Dual Score + Confidence Model (`0–100`):** Emits independent `spamScore` and `confidenceScore` alongside categorized `scamCategory`, `reputationHistory`, and human-readable `detectionSignals` displayed in `(i) Call Detail`, Incoming Full-Screen, Top Banner, and Call History.
+  - **Fraud & Semantic Detection (`ScamPatternAnalyzer`):** Detects **Fake KYC / Identity Fraud**, **Banking / OTP Phishing**, **Government / Authority Impersonation**, **Financial / Prize Fraud**, low-entropy/sequential spoofed CLI numbers, and suspicious international prefixes (`+216`, `+222`, `+375`, `+881`, `+882`, etc.).
+  - **Robocall, Time & Frequency Analysis (`CallPatternSignals`):** Tracks 30-minute call bursts, 24-hour flood frequency, repeated missed streaks, and `00:00–05:30` odd-hour bursts while damping risk for numbers previously answered cleanly.
+- **Offline-First Community Intelligence & Configurable HTTPS Sync (`CommunitySpamEvaluator` + `CommunitySpamApiClient` + `CallLogAndRecordingSyncWorker`):**
+  - **Multi-Reporter Consensus & Anti-Spam Safeguards:** Requires independent multi-reporter agreement (`>= 3` unique `reporterHash` voters or verified consensus) before auto-elevating confidence; prevents duplicate votes via unique DB index `(normalizedKey, reporterHash)` and local submission throttling.
+  - **Decay & Auto-Expiry:** Applies a 30-day 50% time-decay window and automatically prunes expired (`> 90` day) reports via `CallLogAndRecordingSyncWorker`.
+  - **Zero-Network Critical Path & Secure Optional Sync:** Keeps `CallScreeningService` 100% local Room DB with `0` network calls inside a `3,500ms` deadline + atomic `respondOnce` guard. Optional user-configured HTTPS backend (`ProtectionConfig.communitySyncEndpointUrl`) enforces TLS (`https://`), Firebase ID token bearer auth, sliding-window rate limits, and `429` backoff — with no hardcoded endpoints or secrets (`docs/SPAM_PROTECTION_ARCHITECTURE.md`).
+- **Four Protection Modes & False-Positive Prevention (`ProtectionPolicyEvaluator` + `ProtectionConfig`):**
+  - Updated **4 Modes**: **Allow All** (`OFF`), **Warning Only** (`BLOCK_HIGH_RISK`), **Smart Blocking** (`SILENCE_SUSPECTED_SPAM`), and **Maximum Protection** (`SCREEN_UNKNOWN`) with configurable auto-block thresholds, block-international-unknowns toggle, and live screening telemetry counters (**Screened**, **Blocked**, **Silenced**, **Warned**).
+  - **Strict False-Positive Shield:** Never classifies unknown callers or legitimate international numbers (`+1`, `+44`, `+971`, etc.) as spam without concrete risk signals; protects saved contacts and whitelists unless manually blacklisted (manual block takes highest priority); shields verified businesses, TRAI `160` banking/transactional callers, hospitals, deliveries, and official helplines (`112`, `1930`, etc.); supports 1-tap **Not Spam / Safe** false-positive correction learning and **Exact / Prefix** Whitelist & Blacklist rules in `ProtectionManagerSheet`.
+- **Room Database v3 Safe Migration (`GameDialerDatabase`):**
+  - Non-destructive `MIGRATION_2_3` preserves all existing call history, contacts cache, voicemails, recordings, and Caller ID entries while extending `caller_id_entries` and adding `community_spam_reports`, `protection_rules`, and `spam_protection_stats` (verified with schema export `3.json`, unit migration tests, and 20-coroutine concurrent DAO tests).
 - **Group Call / Conversation Mode & Multi-Call Merge Fix (2, 3, 4+ Callers):**
   - **Real VoLTE / IMS + GSM Merge Support (`ConferenceCallLogic` + `GameDialerInCallService`):** Fixed missing Merge button when Android VoLTE/IMS uses `conferenceableCalls` or omits `CAPABILITY_MERGE_CONFERENCE`, added `onParentChanged` & `onConferenceableCallsChanged` callbacks, filtered child conference calls (`parent != null`) out of top-level call slots, fixed merging **3rd & 4th callers** onto an active/held Group Conference (`mergeConference()` + `conference()` fallback), and properly labeled held conferences as `Group Call (N)`.
   - **Group Conversation Mode UI (`InCallActivity` + `FloatingCallBannerManager` + `BannerPreviewController`):** Prominent `READY TO MERGE` banner with side-by-side **Swap** & **Merge Calls / Merge to Group** controls, live **GROUP CONVERSATION • N CALLERS** participant chips card, dedicated **Manage / Split (1-on-1)** & **+ Add Caller** buttons, updated **Group Conversation** management sheet, Dynamic Island `GROUP N` status pill, and multi-caller group support in Preview mode.

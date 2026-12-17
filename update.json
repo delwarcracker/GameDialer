@@ -1,10 +1,10 @@
 {
-  "versionCode": 23,
-  "versionName": "3.2",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-release.apk",
-  "apkSha256": "ca9f70415405e0cb42e93179cf5861153dda2eac257137b0cf2e5df1ed37d7b8",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.2/GameDialer-v3.2-KernelSU.zip",
-  "kernelsuZipSha256": "fee6f5a5edd4e3d0bee86d48a75e3d9d7da5d2e18eb8a9003c75774a7a456c5a",
+  "versionCode": 24,
+  "versionName": "3.3",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.3/GameDialer-v3.3-release.apk",
+  "apkSha256": "fbba50d239bb73554930822e7b405c40e9fad1665bbf595c127cb8d77b10d45f",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.3/GameDialer-v3.3-KernelSU.zip",
+  "kernelsuZipSha256": "dd1150da7211e47bdc1e45d904676ed11c63b63b4299db0e236ca71f07874bcb",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "v3.2 (Build 23): Group Call Conversation Mode & Multi-Call Merge Fix (2–4+ callers via VoLTE conferenceableCalls, CAPABILITY_MERGE_CONFERENCE, 3rd/4th caller conference merge, live Group Conversation card + Manage/Split/Add Caller), Polished Full-Screen In-Call Glass UI (88dp Answer/Decline, 74dp action grid, 124dp pulsing avatar), Telecom & Dynamic Island stability, Safe Contacts/CallLog/Voicemail greeting playback, Game Mode & OTA hardening, 0 Lint errors, 52/52 unit tests."
+  "notes": "v3.3 (Build 24 — This week's last update): Lock-Screen Full-Screen Incoming Call Fix (screen wake + Keyguard launch), Live Firebase Firestore Community Spam DB (Spark tier + firestore.rules), Per-User Google Drive Cloud Backup & Local JSON Export/Import, Recording Vault 4-Digit PIN Lock (Call History & Recordings playback/seek/share/delete) + Mandatory Email Binding & Forgot-PIN Reset + Hardened Setup PIN Confirmations, Optional Swipe-to-Answer Dock, Post-Call Summary Sheet, Pro Recording Player (Search, Seekbar, 1x/1.5x/2x Speed), Compact Duplicate Contacts Merger, WhatsApp/Telegram shortcuts, and Dynamic Island Theme Sync. 70/70 unit tests & 0 Lint errors."
 }
