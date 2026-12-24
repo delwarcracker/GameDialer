@@ -1,10 +1,10 @@
 {
-  "versionCode": 24,
-  "versionName": "3.3",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.3/GameDialer-v3.3-release.apk",
-  "apkSha256": "fbba50d239bb73554930822e7b405c40e9fad1665bbf595c127cb8d77b10d45f",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.3/GameDialer-v3.3-KernelSU.zip",
-  "kernelsuZipSha256": "dd1150da7211e47bdc1e45d904676ed11c63b63b4299db0e236ca71f07874bcb",
+  "versionCode": 25,
+  "versionName": "3.4",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.4/GameDialer-v3.4-release.apk",
+  "apkSha256": "d20f0d857acb706f022493cd0945b6097358e29d62ee3851f43ab55e9a97e3be",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.4/GameDialer-v3.4-KernelSU.zip",
+  "kernelsuZipSha256": "41a12e4856ff13858be3c10d02f337aa5be6856c9f9e1fe2662ad5b8d58f6aa0",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "v3.3 (Build 24 — This week's last update): Lock-Screen Full-Screen Incoming Call Fix (screen wake + Keyguard launch), Live Firebase Firestore Community Spam DB (Spark tier + firestore.rules), Per-User Google Drive Cloud Backup & Local JSON Export/Import, Recording Vault 4-Digit PIN Lock (Call History & Recordings playback/seek/share/delete) + Mandatory Email Binding & Forgot-PIN Reset + Hardened Setup PIN Confirmations, Optional Swipe-to-Answer Dock, Post-Call Summary Sheet, Pro Recording Player (Search, Seekbar, 1x/1.5x/2x Speed), Compact Duplicate Contacts Merger, WhatsApp/Telegram shortcuts, and Dynamic Island Theme Sync. 70/70 unit tests & 0 Lint errors."
+  "notes": "v3.4 (Build 25): First-Time Permissions & Sideload Restricted Settings Onboarding Screen, Play-Safe Truecaller-Style Name Suggestions (saved-contact exclusion, 3+ unique user verification, auto-prefill, Firestore consensus & rules hardening), AdMob Banner & Dark-Theme Native Ads (auto-paused in Game Mode, Active/Incoming Calls, Dynamic Island & PIN Vault), Normal-Mode Ringtone & AudioFocus/MediaPlayer fixes, Dynamic Island Android 9/10 cutout + multi-call CallScreening silence fixes, Recording Vault PBKDF2 hardening, and 4-round deep bug-clean audit (90/90 unit tests & 0 Lint errors)."
 }
