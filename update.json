@@ -4,7 +4,7 @@
   "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.5/GameDialer-v3.5-release.apk",
   "apkSha256": "ae80a49d04e5b7689e0805b41482e90d2766d13596015e658b470d99a7c3df67",
   "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.5/GameDialer-v3.5-KernelSU.zip",
-  "kernelsuZipSha256": "6ae9e5e07f203429d2fa48ddbe717ee3ea2da6250d71eccb0ed3458cf2142020",
+  "kernelsuZipSha256": "0c494c0a0fef6056e4c421af85dcfd42b05a311ff9196a779b879b43929fb01f",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
   "notes": "v3.5 (Build 26): 8 Signature Themes & Atmospheric Glass UI, Normal-Mode Incoming Call & Continuous Ringtone fixes (Android 14+ PendingIntent/Wake/MediaPlayer), KernelSU/Magisk priv-app & READ_VOICEMAIL Allowlist fix, AES-256-GCM Recording Vault, Hardened Community Name & Spam Protection, Android Auto & Wear OS controls, and 4-round deep bug-clean audit (102/102 JVM unit tests per flavor, 11/11 Cloud Functions tests, 0 Lint errors)."
 }
