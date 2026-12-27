@@ -1,5 +1,13 @@
 # GameDialer Changelog
 
+## v3.6 (Build 27 — Cross-Device GPU Scroll Fix, Universal Root `priv-app` Activation & Responsiveness)
+- **GPU Scroll Ghosting & Rendering Glitch Fix (`ObsidianCard` + `DialerNavHost` + `SetupScreen`):**
+  - Removed transparent `Surface` (`color = Color.Transparent` + `shadowElevation > 0`) offscreen shadow layers that caused blank areas, double-drawn rows, and text ghosting during fast scroll on MediaTek Mali / Qualcomm Adreno GPUs across Android 14–16 devices.
+  - Split **Setup → Permissions & Privacy** into clean modular cards (**Permissions List** + **Device & Privacy Controls**) with `108dp` bottom nav clearance so every screen size scrolls smoothly without overlapping controls.
+- **Universal Root `priv-app` Activation Fix (`kernelsu-module/`):**
+  - **`customize.sh`:** Detects KernelSU v1.0+ missing metamodule warnings, automatically removes conflicting pre-existing non-system `/data/app` installs (`pm uninstall`) so `/system/priv-app` activates cleanly on first reboot (while preserving data if already privileged).
+  - **`service.sh` + `post-fs-data.sh`:** Detects blocked priv-app promotions after boot (`SYS_APK_MOUNTED=1` without `PRIVILEGED`) and cleanly resets `/data/system/package_cache/*`, mirrors the APK into `/data/app` **only** when `PRIVILEGED` is verified (preventing KernelSU module unmount crashes without overriding a pending priv-app scan), and auto-grants `GET_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `USE_FULL_SCREEN_INTENT`, `TURN_SCREEN_ON`, and `ACCESS_RESTRICTED_SETTINGS`.
+
 ## v3.5 (Build 26 — 8 Signature Themes, Incoming Call/Ringtone Fix, KernelSU Priv-App Fix & Deep Security Hardening)
 - **Normal-Mode Incoming Call & Ringtone Reliability Fix (`CallRingerManager` + `GameDialerInCallService` + `InCallCallUiLauncher` + `FirstTimeSetupScreen`):**
   - Prioritizes `PendingIntent` with `MODE_BACKGROUND_ACTIVITY_START_ALLOWED` on Android 14–16 so Xiaomi HyperOS / MIUI never silently drops `InCallActivity`, extends wake-lock startup reliability, promotes **Full-Screen Incoming Calls (`USE_FULL_SCREEN_INTENT`)** directly into the required onboarding checklist, and adds an unlocked overlay fallback so incoming calls are never invisible or unresponsive.

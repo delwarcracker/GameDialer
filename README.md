@@ -17,11 +17,11 @@
     </a>
   </p>
   <p>
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.5/GameDialer-v3.5-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.6/GameDialer-v3.6-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.5/GameDialer-v3.5-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.6/GameDialer-v3.6-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.5)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.6)</strong></a>
     &nbsp;•&nbsp;
     <a href="https://github.com/delwarcracker/GameDialer/releases"><strong>📦 All Releases</strong></a>
     &nbsp;•&nbsp;
@@ -108,8 +108,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
 
 | Device Type | Which File to Download | How to Install |
 | :--- | :--- | :--- |
-| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.5-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.5/GameDialer-v3.5-release.apk) | Install the APK directly — on first launch the **Setup Screen** guides you through required permissions & **Allow Restricted Settings** (`App Info → ⋮`). |
-| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.5-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.5/GameDialer-v3.5-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
+| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.6-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.6/GameDialer-v3.6-release.apk) | Install the APK directly — on first launch the **Setup Screen** guides you through required permissions & **Allow Restricted Settings** (`App Info → ⋮`). |
+| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.6-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.6/GameDialer-v3.6-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
 
 ### Recommended Setup Checklist (Especially Non-Root Vivo / iQOO / Xiaomi / Realme)
 1. On **first launch**, use the guided **Welcome to GameDialer Setup Screen** to set **Default phone app**, grant **Phone / Contacts / Notifications**, enable **Display over other apps**, and activate **Spam Screening**.
@@ -130,8 +130,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
   </a>
 </p>
 
-- 🚀 [**Open Latest Release (`v3.5` — Build 26)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
-- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.5`, `v3.4`, `v3.3`, `v3.2`, `v3.1`, `v3.0`, `v2.9`…) was published
+- 🚀 [**Open Latest Release (`v3.6` — Build 27)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
+- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.6`, `v3.5`, `v3.4`, `v3.3`, `v3.2`, `v3.1`…) was published
 
 ---
 
