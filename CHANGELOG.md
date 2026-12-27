@@ -1,5 +1,22 @@
 # GameDialer Changelog
 
+## v3.5 (Build 26 — 8 Signature Themes, Incoming Call/Ringtone Fix, KernelSU Priv-App Fix & Deep Security Hardening)
+- **Normal-Mode Incoming Call & Ringtone Reliability Fix (`CallRingerManager` + `GameDialerInCallService` + `InCallCallUiLauncher` + `FirstTimeSetupScreen`):**
+  - Prioritizes `PendingIntent` with `MODE_BACKGROUND_ACTIVITY_START_ALLOWED` on Android 14–16 so Xiaomi HyperOS / MIUI never silently drops `InCallActivity`, extends wake-lock startup reliability, promotes **Full-Screen Incoming Calls (`USE_FULL_SCREEN_INTENT`)** directly into the required onboarding checklist, and adds an unlocked overlay fallback so incoming calls are never invisible or unresponsive.
+  - Upgraded incoming ringtone playback with in-process looping `MediaPlayer` + `OnCompletionListener` restart, 1600ms async-prepare timeout fallback to system `Ringtone`, orphan player leak cleanup, immunity from transient telecom/BT `AUDIOFOCUS_LOSS`, and mid-ring `RINGER_MODE_NORMAL` recovery.
+- **KernelSU / Magisk Root Module `priv-app` Fix (`kernelsu-module/`):**
+  - Added `com.android.voicemail.permission.READ_VOICEMAIL` to `privapp-permissions-com.gamedialer.app.xml` so enforcing Android 9–15 ROMs never reject priv-app grants.
+  - Moved `/data/system/package_cache/*` cleanup safely into `post-fs-data.sh` (with `u:object_r:system_file:s0` SELinux context restoration), removed invalid `pm grant CAPTURE_AUDIO_OUTPUT` & boot `pm install` loops from `service.sh`, and automatically granted `GET_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `USE_FULL_SCREEN_INTENT`, `TURN_SCREEN_ON`, and `ACCESS_RESTRICTED_SETTINGS`.
+- **8 Signature Themes & Atmospheric Glass UI (`GameDialerTheme` + `ObsidianComponents` + `SetupScreen` + `InCallActivity` + `FloatingCallBannerManager`):**
+  - Expanded from 5 to **8 curated themes** (**Obsidian**, **Emerald**, **Ocean**, **Violet**, **Crimson**, **Gold Noir**, **Aurora**, **Solar Flare**) with `SignatureBackdrop` ambient glow, 2-tone card depth gradients, luminous top highlights, luminance-safe `contrastContentColor()`, floating capsule dock, and an interactive mini-phone preview gallery in **Setup**.
+- **AES-256-GCM Recording Vault, Community API & Firestore Hardening:**
+  - Encrypted locked recordings with hardware/Android Keystore **AES-256-GCM** in `RecordingVaultCrypto` (with safe Share cache preservation across Android share-sheet lifecycle).
+  - Enforced server-side SHA-256 hash & key matching in Cloud Functions (`functions/validation.js`), removed raw phone numbers from public community feeds, blocked single-vote `SAFE` trust bypasses (`isVerifiedSafe = false`), preserved local `"User Tagged"` names over negative feedback flags, fixed `scheduleBackgroundEnrichment` contact/community race condition, and eliminated main-thread `UsageStats` stalls in `GameModePrefs.shouldUseBannerOnlyFast()`.
+- **Android Auto & Wear OS Call Controls (`CompanionSyncCoordinator` + `CallNotificationHelper` + `CallActionReceiver`):**
+  - Native `CallStyle` incoming/ongoing call controls (`Answer`, `Decline`, `Mute`, `Audio Route`, `End`), Call Waiting & Game Mode wearable actions, missed-call callbacks & quick voice replies, caller context tags (`Work` / `Delivery` / `Scam Warning`), and Google Assistant voice call-back routing.
+- **Play Flavor Isolation & Verification Quality:**
+  - Isolated `CAPTURE_AUDIO_OUTPUT`, `REQUEST_INSTALL_PACKAGES`, OTA self-updater, and KernelSU paths strictly to the `github` flavor (`play` flavor verified clean), updated `.github/workflows/android-ci.yml` for flavor-specific outputs, and verified **102/102** unit tests per flavor (`github` + `play`), **11/11** Cloud Functions tests, and **0** Android Lint errors.
+
 ## v3.4 (Build 25 — First-Time Permissions Setup, 3-User Name Suggestions, AdMob Integration & 4-Round Bug-Clean Hardening)
 - **First-Time Permissions Setup & Sideload Restricted Settings Guide (`FirstTimeSetupScreen` + `GameModePrefs` + `DialerViewModel`):**
   - Fresh installs automatically launch the **Welcome to GameDialer** onboarding screen displaying live `X/4 Core` permission readiness and 1-tap prompts for **Default Phone App (`ROLE_DIALER`)**, **Phone / Call Log / Contacts / Notifications**, **Display Over Other Apps**, **Caller ID & Spam Screening (`ROLE_CALL_SCREENING`)**, **Usage Access (Auto Game Mode)**, **Lock-Screen Full-Screen Calls**, and **Call Recording Microphone**.
