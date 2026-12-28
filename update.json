@@ -2,9 +2,9 @@
   "versionCode": 28,
   "versionName": "3.7",
   "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.7/GameDialer-v3.7-release.apk",
-  "apkSha256": "3b941365aa41377836f8936af3bb21d1ffb5d9b51d3933772863d075ddfb5c3d",
+  "apkSha256": "61a418aaaff792b33100f68ebafcb0fbb24460d1508df40bcc4fb02e5194b59a",
   "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.7/GameDialer-v3.7-KernelSU.zip",
-  "kernelsuZipSha256": "48965b97568ceb30dc78b214eed149c12c23bf091ff014cd74aa8f56ccff5b0c",
+  "kernelsuZipSha256": "27ff51ccad1654c4e13a0507f35de79b3dd79f19d97f44755d1e154d1cf05beb",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
   "notes": "v3.7 (Build 28): Zero Full-Screen Flash in Games (direct Dynamic Island entry), 9 Signature Themes (Obsidian free default + 8 themes unlocked for 24h via 3 rewarded ads), Dialpad IME/Scroll Glitch Fix & Responsive Split-Screen/Landscape UI, Worldwide 55+ Country Spam Protection, and Privacy-Safe Analytics."
 }
