@@ -17,11 +17,11 @@
     </a>
   </p>
   <p>
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.6/GameDialer-v3.6-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.7/GameDialer-v3.7-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.6/GameDialer-v3.6-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.7/GameDialer-v3.7-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.6)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.7)</strong></a>
     &nbsp;•&nbsp;
     <a href="https://github.com/delwarcracker/GameDialer/releases"><strong>📦 All Releases</strong></a>
     &nbsp;•&nbsp;
@@ -29,7 +29,7 @@
   </p>
 </div>
 
-> **🔥 Highlighted Core Purpose (`v3.5` — Build 26):** Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.5** opens with a **First-Time Permissions & Sideload Restricted Settings Setup** on fresh installs, offers **8 Signature Themes** (**Obsidian, Emerald, Ocean, Violet, Crimson, Gold Noir, Aurora, Solar Flare**), keeps calls inside an iOS-style **Punch-Hole Dynamic Island** while gaming (`Game Mode ON`), delivers reliable **Full-Screen Incoming Call UI & Continuous Ringtone** when not gaming, integrates **Android Auto & Wear OS** call controls, backs up settings to **Google Drive**, protects recordings with an **AES-256-GCM + PBKDF2 Vault PIN**, and verifies every OTA update with SHA-256.
+> **🔥 Highlighted Core Purpose (`v3.7` — Build 28):** Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.7** routes incoming calls straight into the **Punch-Hole Dynamic Island** during active games (zero full-screen flash), supports **Worldwide 55+ Country Spam Protection**, offers **9 Signature Themes** (**Obsidian** default free + **Pitch Black, Cyber Mint, Abyssal, Synthwave, Crimson, 24K Noir, Aurora, Solaris** unlocked for 24h via rewarded ads), fixes dialpad IME/scroll glitches, delivers reliable **Full-Screen Incoming Call UI & Continuous Ringtone**, integrates **Android Auto & Wear OS** call controls, backs up settings & region preferences to **Google Drive**, protects recordings with **AES-256-GCM + PBKDF2 Vault PIN**, and verifies every OTA update with SHA-256.
 
 ---
 
@@ -75,7 +75,7 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
 - **Punch-Hole Dynamic Island (`Game Mode`)** — Wraps cleanly around the camera cutout in Portrait and stays centered at the Top in Landscape with zero status-bar overlap; expandable glass capsule & floating pill with live `30fps` waveform, `Answer`, `Decline/End`, `Mute`, `Speaker`, `Record`, `Full-Screen` expand, **Call Waiting** (`Decline` / `Hold & Answer`), and **Multi-Call** (`Swap` / `Merge`) controls (`Quick Settings Tile` supported).
 - **Hardened Auto Game Detection** — Detects foreground games cleanly (`UsageStatsManager` + real-time Accessibility check), restores prior settings on exit/reboot/process death, filters out system apps, and toggles Game Mode automatically.
 - **Full-Screen Liquid Glass Call UI (`Game Mode OFF`)** — Responsive Portrait & Landscape two-pane layout with swipe-up shrink-to-island morph animation, **Contact-Backed Add Call Sheet** (photos, Favorites, T9 keypad), **Conference Participant Split/Disconnect**, `Hold`, `Swap`, `DTMF Keypad`, `Record`, `Speaker`, `Mute`, **Custom Quick-Reply SMS Templates**, and **1-Tap Voicemail Decline**.
-- **8 Signature Obsidian & Atmospheric Themes** — Instant switching between **Obsidian**, **Emerald**, **Ocean**, **Violet**, **Crimson**, **Gold Noir**, **Aurora**, and **Solar Flare** with live theme preview cards.
+- **9 Signature Obsidian, Pitch Black & Atmospheric Themes** — **Obsidian (`Stealth AMOLED`)** is free by default, while **Pitch Black**, **Cyber Mint**, **Abyssal**, **Synthwave**, **Crimson**, **24K Noir**, **Aurora**, and **Solaris** unlock for **24 hours** via 3 rewarded ads and automatically revert to **Obsidian** when expired.
 - **Dual-SIM & Speed Dial Support** — Smart SIM picker dialog, SIM badges in history & add-call, long-press `1` Voicemail & `2`–`9` Speed Dial slots.
 - **Notification Shade, Missed-Call Actions & Proximity Controls:**
   - Matching Android 14/15 `CallStyle` controls, **Waiting Call** notification actions, background **Missed-Call** notifications (`Call Back` / `Message`), Volume/Power incoming call silence, and ear proximity screen-off.
@@ -108,8 +108,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
 
 | Device Type | Which File to Download | How to Install |
 | :--- | :--- | :--- |
-| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.6-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.6/GameDialer-v3.6-release.apk) | Install the APK directly — on first launch the **Setup Screen** guides you through required permissions & **Allow Restricted Settings** (`App Info → ⋮`). |
-| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.6-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.6/GameDialer-v3.6-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
+| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.7-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.7/GameDialer-v3.7-release.apk) | Install the APK directly — on first launch the **Setup Screen** guides you through required permissions & **Allow Restricted Settings** (`App Info → ⋮`). |
+| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.7-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.7/GameDialer-v3.7-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
 
 ### Recommended Setup Checklist (Especially Non-Root Vivo / iQOO / Xiaomi / Realme)
 1. On **first launch**, use the guided **Welcome to GameDialer Setup Screen** to set **Default phone app**, grant **Phone / Contacts / Notifications**, enable **Display over other apps**, and activate **Spam Screening**.
@@ -130,8 +130,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
   </a>
 </p>
 
-- 🚀 [**Open Latest Release (`v3.6` — Build 27)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
-- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.6`, `v3.5`, `v3.4`, `v3.3`, `v3.2`, `v3.1`…) was published
+- 🚀 [**Open Latest Release (`v3.7` — Build 28)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
+- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.7`, `v3.6`, `v3.5`, `v3.4`, `v3.3`, `v3.2`…) was published
 
 ---
 

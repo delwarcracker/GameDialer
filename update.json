@@ -1,10 +1,10 @@
 {
-  "versionCode": 27,
-  "versionName": "3.6",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.6/GameDialer-v3.6-release.apk",
-  "apkSha256": "3acb0fda7a11f0eb4893f3874549e974dc20ed06e102cedf5fb2213c0e7d0aac",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.6/GameDialer-v3.6-KernelSU.zip",
-  "kernelsuZipSha256": "2a3e3db9b6b6e60b8f9dd68567ed8891d2dbde4cadff92a687ec9dd05d5d593b",
+  "versionCode": 28,
+  "versionName": "3.7",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.7/GameDialer-v3.7-release.apk",
+  "apkSha256": "3b941365aa41377836f8936af3bb21d1ffb5d9b51d3933772863d075ddfb5c3d",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.7/GameDialer-v3.7-KernelSU.zip",
+  "kernelsuZipSha256": "48965b97568ceb30dc78b214eed149c12c23bf091ff014cd74aa8f56ccff5b0c",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "v3.6 (Build 27): GPU Scroll Ghosting/Double-Render Fix (ObsidianCard solid layer + modular Setup Permissions/Actions cards), Universal Root priv-app Activation (auto-clears blocking non-system /data/app installs on flash & boot + KernelSU unmount mirroring), 8 Signature Themes, Normal-Mode Incoming Call & Continuous Ringtone fixes, Android Auto & Wear OS controls, AES-256-GCM Recording Vault & Privacy-Safe Community Caller ID."
+  "notes": "v3.7 (Build 28): Zero Full-Screen Flash in Games (direct Dynamic Island entry), 9 Signature Themes (Obsidian free default + 8 themes unlocked for 24h via 3 rewarded ads), Dialpad IME/Scroll Glitch Fix & Responsive Split-Screen/Landscape UI, Worldwide 55+ Country Spam Protection, and Privacy-Safe Analytics."
 }

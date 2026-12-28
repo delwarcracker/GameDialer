@@ -1,5 +1,22 @@
 # GameDialer Changelog
 
+## v3.7 (Build 28 — Zero Full-Screen Flash, 9 Signature Themes + Rewarded Unlock, Dialpad Glitch Fix & Worldwide Spam Protection)
+- **Zero Full-Screen Flash During Active Gameplay (`GameDialerCallScreeningService` + `GameDialerInCallService` + `CallNotificationHelper` + `CallStateStore`):**
+  - Pre-warms foreground game detection asynchronously during `CallScreeningService.onScreenCall` so `GameModePrefs` already knows a game is active before `InCallService.onCallAdded` fires.
+  - Added a `160ms` pre-launch game detection gate (`suppressFullScreenIntent`) inside `GameDialerInCallService.onCallAdded` so incoming calls while a game is open go **straight into the Dynamic Island** (`minimizeToBanner`) without ever flashing full-screen `InCallActivity` first and auto-closing.
+  - Cancelled any queued full-screen retry or overlay fallback runnables whenever `minimizeToBanner` or call disconnect triggers.
+- **Pitch Black Theme & 3-Rewarded-Ad 24h Gate Across All Non-Default Themes (`GameDialerTheme` + `ThemeRewardPolicy` + `GameDialerRewardedAdManager` + `SetupScreen` + `DialerViewModel`):**
+  - Added **Pitch Black (`Pure True-Black`)** as the 9th signature theme while keeping **Obsidian (`Stealth AMOLED`)** as the free default theme.
+  - Every non-default theme (**Pitch Black, Cyber Mint, Abyssal, Synthwave, Crimson, 24K Noir, Aurora, Solaris**) unlocks for **24 hours** after watching **3 rewarded ads** (`0/3 -> 3/3` progress per theme) and automatically switches back to **Obsidian** once 24 hours expire (with clock-rollback clamp, UMP `canRequestAds()` check, cancellation-safe preload TTL, and AdGuard/Private DNS error guidance).
+- **Dialpad Glitch Fix (`screen-20261228-141417.mp4`), Scroll Comfort & Responsive Layout (`CallsScreen` + `DialerNavHost` + `ContactsScreen` + `RecordingsScreen` + `InCallActivity` + `ObsidianComponents`):**
+  - Fixed system Gboard popup when tapping dialpad input (`InterceptPlatformTextInput` + IME hide/focus clear) and eliminated the bottom list peek-through slit (`bottomDockHeightDp` flush dock + measured `dialpadSheetHeightPx`).
+  - Removed `ObsidianPrimaryButton` inner `.fillMaxWidth()` row-crush bug across 6 screens, cached `SignatureBackdrop` / `ObsidianCard` gradient brushes, converted `VoicemailManagementSection` to lazy `LazyListScope` items, added atomic `ContactsScreen` section/A–Z rail bounds, fixed paused playback completion in `CallDetailActivity`, and made `InCallActivity` split-screen/landscape responsive.
+- **Worldwide Support & Global Spam Protection (`SpamProtectionEngine` + `ScamPatternAnalyzer` + `CallerIdRepository` + `ProtectionAndVoicemailUi` + `GameDialerBackupManager`):**
+  - Auto-detects SIM/Network/Locale ISO across 55+ countries, isolates India-specific `TRAI 140/160` & India shortcodes from non-`IN` regions, adds global emergency shortcodes (`112`, `911`, `999`, `000`, `110`, `119`) & toll-free/premium-rate rules, adds region selector chips in **Spam Protection**, expands global scam keywords, syncs `preferredCountryIso` in Drive backup, and adapts WhatsApp/Telegram shortcuts.
+- **Privacy-Safe Google / Firebase Analytics (`GameDialerAnalytics`) & Verification:**
+  - Added privacy-safe aggregate Country/Region, screen view, flavor, and theme unlock analytics (zero phone numbers or PII logged).
+  - Verified with **105/105** unit tests per flavor (`github` + `play`), **11/11** Cloud Functions tests, AndroidTest compilation, and **0** Android Lint errors.
+
 ## v3.6 (Build 27 — Cross-Device GPU Scroll Fix, Universal Root `priv-app` Activation & Responsiveness)
 - **GPU Scroll Ghosting & Rendering Glitch Fix (`ObsidianCard` + `DialerNavHost` + `SetupScreen`):**
   - Removed transparent `Surface` (`color = Color.Transparent` + `shadowElevation > 0`) offscreen shadow layers that caused blank areas, double-drawn rows, and text ghosting during fast scroll on MediaTek Mali / Qualcomm Adreno GPUs across Android 14–16 devices.
