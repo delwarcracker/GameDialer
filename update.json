@@ -1,10 +1,10 @@
 {
-  "versionCode": 28,
-  "versionName": "3.7",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.7/GameDialer-v3.7-release.apk",
-  "apkSha256": "61a418aaaff792b33100f68ebafcb0fbb24460d1508df40bcc4fb02e5194b59a",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.7/GameDialer-v3.7-KernelSU.zip",
-  "kernelsuZipSha256": "27ff51ccad1654c4e13a0507f35de79b3dd79f19d97f44755d1e154d1cf05beb",
+  "versionCode": 29,
+  "versionName": "3.8",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.8/GameDialer-v3.8-release.apk",
+  "apkSha256": "4268213ef35e54560e98d0703d5dab66039777fa0fd805307fdf014118f79f0f",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.8/GameDialer-v3.8-KernelSU.zip",
+  "kernelsuZipSha256": "4a0f02e1a3cf944eebf71297d3f89e886492bb24ba28b745af5fb92576eb354b",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "v3.7 (Build 28): Zero Full-Screen Flash in Games (direct Dynamic Island entry), 9 Signature Themes (Obsidian free default + 8 themes unlocked for 24h via 3 rewarded ads), Dialpad IME/Scroll Glitch Fix & Responsive Split-Screen/Landscape UI, Worldwide 55+ Country Spam Protection, and Privacy-Safe Analytics."
+  "notes": "v3.8 (Build 29): ColorOS / OPPO A57 Dynamic Island stability & automatic full-screen fallback watchdog, non-vanishing emergency calls & dialpad emergency bypass, redesigned Swipe-to-Answer dock, 1x/1.5x/2x call recording speed, Play Store readiness & in-app account deletion."
 }
