@@ -17,11 +17,11 @@
     </a>
   </p>
   <p>
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.8/GameDialer-v3.8-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.8.1/GameDialer-v3.8.1-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.8/GameDialer-v3.8-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.8.1/GameDialer-v3.8.1-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.8)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.8.1)</strong></a>
     &nbsp;•&nbsp;
     <a href="https://github.com/delwarcracker/GameDialer/releases"><strong>📦 All Releases</strong></a>
     &nbsp;•&nbsp;
@@ -29,7 +29,7 @@
   </p>
 </div>
 
-> **🔥 Highlighted Core Purpose (`v3.8` — Build 29):** Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.8** routes incoming calls straight into the **Punch-Hole Dynamic Island** during active games (zero full-screen flash), supports **Worldwide 55+ Country Spam Protection**, offers **9 Signature Themes** (**Obsidian** default free + **Pitch Black, Cyber Mint, Abyssal, Synthwave, Crimson, 24K Noir, Aurora, Solaris** unlocked for 24h via rewarded ads), fixes dialpad IME/scroll glitches, delivers reliable **Full-Screen Incoming Call UI & Continuous Ringtone**, integrates **Android Auto & Wear OS** call controls, backs up settings & region preferences to **Google Drive**, protects recordings with **AES-256-GCM + PBKDF2 Vault PIN**, and verifies every OTA update with SHA-256.
+> **⚠️ IMPORTANT UPDATE (`v3.8.1` — Build 31):** Mandatory stability update! Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.8.1** fixes Swipe-to-Answer edge-gesture stalls & `InCallActivity` relaunch-loop black screen freezes on Android 16 HyperOS, hardens Android 11–16 `WindowContext` Dynamic Island overlays & ColorOS/OPPO fallback watchdogs, protects **Emergency Calls** (`112`/`911`/`ACTION_DIAL`), routes incoming calls straight into the **Punch-Hole Dynamic Island** during active games, supports **Worldwide 55+ Country Spam Protection**, offers **9 Signature Themes** (**Obsidian** free + **Pitch Black, Cyber Mint, Abyssal, Synthwave, Crimson, 24K Noir, Aurora, Solaris** unlocked for 24h via rewarded ads), and verifies every OTA update with SHA-256.
 
 ---
 
@@ -48,31 +48,21 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
 
 <table>
   <tr>
-    <td align="center" width="33%">
+    <td align="center" width="25%">
       <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/calls-dialpad.jpg" alt="Calls & Dialpad" width="210" />
       <br /><strong>Calls &amp; T9 Dialpad</strong>
     </td>
-    <td align="center" width="33%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/calls-history.jpg" alt="Smart Call History & Spam Screening" width="210" />
-      <br /><strong>Call Log &amp; Spam Shield</strong>
+    <td align="center" width="25%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/game-mode-setup.jpg" alt="Game Mode, Themes & Setup" width="210" />
+      <br /><strong>Game Mode, Themes &amp; Setup</strong>
     </td>
-    <td align="center" width="33%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/appearance-themes.jpg" alt="Themes, Quick SMS & Drive Backup" width="210" />
-      <br /><strong>Themes &amp; Cloud Backup</strong>
+    <td align="center" width="25%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/recordings.jpg" alt="Call Recordings & Settings" width="210" />
+      <br /><strong>2-Way Recording &amp; Voicemail</strong>
     </td>
-  </tr>
-  <tr>
-    <td align="center" width="33%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/setup-overview.jpg" alt="Setup & Control Center" width="210" />
-      <br /><strong>Setup &amp; Game Mode Hub</strong>
-    </td>
-    <td align="center" width="33%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/permissions-privacy.jpg" alt="Permissions & Privacy" width="210" />
-      <br /><strong>Permissions &amp; Privacy</strong>
-    </td>
-    <td align="center" width="33%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/recording-vault.jpg" alt="Encrypted Call Vault PIN" width="210" />
-      <br /><strong>Encrypted Vault PIN Gate</strong>
+    <td align="center" width="25%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/about-updater.jpg" alt="About & Direct Updater" width="210" />
+      <br /><strong>In-App Direct Updater</strong>
     </td>
   </tr>
 </table>
@@ -118,8 +108,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
 
 | Device Type | Which File to Download | How to Install |
 | :--- | :--- | :--- |
-| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.8-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.8/GameDialer-v3.8-release.apk) | Install the APK directly — on first launch the **Setup Screen** guides you through required permissions & **Allow Restricted Settings** (`App Info → ⋮`). |
-| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.8-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.8/GameDialer-v3.8-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
+| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.8.1-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.8.1/GameDialer-v3.8.1-release.apk) | Install the APK directly — on first launch the **Setup Screen** guides you through required permissions & **Allow Restricted Settings** (`App Info → ⋮`). |
+| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.8.1-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.8.1/GameDialer-v3.8.1-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
 
 ### Recommended Setup Checklist (Especially Non-Root Vivo / iQOO / Xiaomi / Realme)
 1. On **first launch**, use the guided **Welcome to GameDialer Setup Screen** to set **Default phone app**, grant **Phone / Contacts / Notifications**, enable **Display over other apps**, and activate **Spam Screening**.
@@ -140,8 +130,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
   </a>
 </p>
 
-- 🚀 [**Open Latest Release (`v3.8` — Build 29)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
-- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.8`, `v3.6`, `v3.5`, `v3.4`, `v3.3`, `v3.2`…) was published
+- 🚀 [**Open Latest Release (`v3.8.1` — Build 31)**](https://github.com/delwarcracker/GameDialer/releases/latest) — Direct APK & KernelSU `.zip` downloads + full release notes
+- 🕒 [**View All Releases & Exact Timestamps**](https://github.com/delwarcracker/GameDialer/releases) — Check when each version (`v3.8.1`, `v3.8`, `v3.7`, `v3.6`, `v3.5`, `v3.4`…) was published
 
 ---
 
