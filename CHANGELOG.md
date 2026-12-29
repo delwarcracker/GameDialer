@@ -1,5 +1,22 @@
 # GameDialer Changelog
 
+## v3.8 (Build 29 — ColorOS / OPPO A57 Dynamic Island Fix, Emergency Safeguards, Swipe Dock Redesign & Play Store Release Readiness)
+- **ColorOS / OPPO & OEM Dynamic Island Vanish/Crash Fix (`FloatingCallBannerManager` + `DynamicIslandCustomViews` + `CallNotificationHelper` + `GameDialerInCallService`):**
+  - Added a `320ms` overlay visibility watchdog (`visibilityWatchdogRunnable`) that detects OEM-suppressed `TYPE_APPLICATION_OVERLAY` windows (such as ColorOS background floating-window blocks) and automatically restores `InCallActivity` + keeps high-importance incoming `CallStyle` heads-up notifications active until the Dynamic Island overlay is genuinely visible on screen.
+  - Eliminated hardware-bitmap crash (`Bitmap.Config.HARDWARE` software copy guard in `cropCircularBitmap`), removed overlay hardware layer pre-draw crashes & deprecated `FLAG_LAYOUT_NO_LIMITS` / `FLAG_SHOW_WHEN_LOCKED` window flags on overlays, and fixed `DynamicIslandTouchFrame` swipe-up touch interception.
+  - Fixed answering calls from emergency notification fallback transitioning cleanly into the active banner/controls state.
+- **Emergency Call Reliability (`GameDialerInCallService` + `InCallActivity` + `MainActivity`):**
+  - Prevented emergency calls from minimizing/vanishing via Home, Back, or swipe-up gestures, and automatically re-launches full-screen UI if an emergency call ever enters banner state.
+  - Added `TelephonyManager.isEmergencyNumber` / `ACTION_DIAL` bypass in `MainActivity` so emergency calls work immediately from the dialpad even without `CALL_PHONE` permission or dual-SIM picker interference.
+- **Redesigned Swipe-to-Answer Dock & UI Enhancements (`SwipeToAnswerDock` + `CallDetailActivity` + `AboutAndUpdateDialog` + `SetupScreen`):**
+  - Upgraded the full-screen incoming Swipe-to-Answer dock with animated directional chevrons, smooth pill track glow, and full TalkBack custom accessibility actions (`Answer` / `Decline`).
+  - Added `1x` / `1.5x` / `2x` playback speed controls in `CallDetailActivity`, live Room/Contacts enrichment refresh, and Play Store flavor update checks redirecting to Google Play without in-app APK sideloading.
+- **Privacy, Account Deletion & Security Hardening (`FirebaseAuthManager` + `VoicemailRepository` + `DialerViewModel` + `Room MIGRATION_4_5`):**
+  - Added instant in-app **Delete My Account & Data** (`Setup → Permissions & Privacy`) along with in-app **Privacy Policy** links.
+  - Encrypted custom voicemail greetings and memos at rest with unlinked `FileInputStream.fd` playback and strict audio-focus teardown; enforced multi-country international scam guards, `CancellationException` rethrow safety, and Room schema `5.json` migration.
+- **Verification:**
+  - Verified with **220/220** unit tests across `github` & `play` flavors, **11/11** Cloud Functions tests, instrumentation test compilation, and **0** Android Lint errors.
+
 ## v3.7 (Build 28 — Zero Full-Screen Flash, 9 Signature Themes + Rewarded Unlock, Dialpad Glitch Fix & Worldwide Spam Protection)
 - **Zero Full-Screen Flash During Active Gameplay (`GameDialerCallScreeningService` + `GameDialerInCallService` + `CallNotificationHelper` + `CallStateStore`):**
   - Pre-warms foreground game detection asynchronously during `CallScreeningService.onScreenCall` so `GameModePrefs` already knows a game is active before `InCallService.onCallAdded` fires.
