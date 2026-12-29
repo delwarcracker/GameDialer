@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — GameDialer: Play Unbroken</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b0f14;
+      --card: #131922;
+      --text: #e6edf3;
+      --muted: #9aa7b8;
+      --accent: #00e676;
+      --border: #263140;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f8fa;
+        --card: #ffffff;
+        --text: #1f2328;
+        --muted: #59636e;
+        --accent: #0b8043;
+        --border: #d0d7de;
+      }
+    }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+    }
+    h1 { margin-top: 0; font-size: 1.85rem; }
+    h2 {
+      margin-top: 28px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+    .meta { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    ul { padding-left: 20px; }
+    li { margin: 8px 0; }
+    a { color: var(--accent); }
+    code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Privacy Policy — GameDialer: Play Unbroken</h1>
+  <p class="meta">
+    <strong>Package Name:</strong> <code>com.gamedialer.app</code><br />
+    <strong>Developer:</strong> Delwar Hussain (<a href="mailto:askpakur@gmail.com">askpakur@gmail.com</a>)<br />
+    <strong>Effective Date:</strong> December 29, 2026
+  </p>
+
+  <p>
+    GameDialer: Play Unbroken (“GameDialer”, “we”, “our”, or “us”) is built with a local-first privacy architecture.
+    This Privacy Policy explains what information the app accesses, how it is processed on your device or with third-party
+    services you choose to use, and how you can control or delete your data.
+  </p>
+
+  <h2>1. Information Stored Locally on Your Device</h2>
+  <ul>
+    <li><strong>Call History, Contacts &amp; Preferences:</strong> Recent calls, caller notes, blocked numbers, speed-dial entries, quick SMS templates, and theme/game-mode preferences are stored locally on your device using Android Room / SharedPreferences storage.</li>
+    <li><strong>Call Recordings &amp; Voicemail Memos:</strong> User-initiated call recordings and custom voicemail greetings/memos remain on your device inside app storage. Recordings placed inside the PIN-protected Call Vault are encrypted at rest using <strong>AES-256-GCM</strong> backed by Android Keystore, with PIN verification hardened via PBKDF2-HMAC-SHA256.</li>
+    <li><strong>No Automatic Selling of Contact Lists:</strong> GameDialer never uploads your entire phonebook or personal contact list to public servers.</li>
+  </ul>
+
+  <h2>2. Permissions Used by GameDialer</h2>
+  <ul>
+    <li><strong>Phone, Call Handling &amp; Screening (<code>CALL_PHONE</code>, <code>READ_PHONE_STATE</code>, <code>ANSWER_PHONE_CALLS</code>, <code>MANAGE_OWN_CALLS</code>, Default Dialer &amp; Call Screening Roles):</strong> Used strictly to place, answer, hold, merge, and screen calls, detect emergency calls, and display dual-SIM account status.</li>
+    <li><strong>Call Log &amp; Contacts (<code>READ_CALL_LOG</code>, <code>WRITE_CALL_LOG</code>, <code>READ_CONTACTS</code>, <code>WRITE_CONTACTS</code>):</strong> Used to display your call log, match incoming/outgoing numbers against your saved contacts, prevent community name prompts on saved contacts, and edit/delete entries only at your request.</li>
+    <li><strong>Microphone (<code>RECORD_AUDIO</code>):</strong> Accessed solely when you explicitly record a call or record a voicemail greeting/voice memo. GameDialer never records audio silently in the background.</li>
+    <li><strong>Display Over Other Apps, Notifications, DND &amp; Optional Accessibility Service:</strong> Used to display the compact floating Dynamic Island call banner over games, show incoming/ongoing call notifications, optionally silence interruptions while gaming, and detect foreground game apps when Auto Game Mode is enabled. Accessibility is optional and is never used to read passwords, messages, or form inputs.</li>
+    <li><strong>Bluetooth &amp; Audio Routing (<code>BLUETOOTH_CONNECT</code>, <code>MODIFY_AUDIO_SETTINGS</code>):</strong> Used to switch call audio between Earpiece, Speaker, Wired Headset, and Bluetooth headsets.</li>
+  </ul>
+
+  <h2>3. Optional Community Caller ID &amp; Spam Protection (Firebase)</h2>
+  <ul>
+    <li><strong>One-Way SHA-256 Hashing:</strong> When you enable Community Caller ID or report/suggest a name for an unknown number, the phone number is normalized and converted on your device using a one-way cryptographic <strong>SHA-256</strong> hash before being sent to our Firebase backend (Cloud Functions / Cloud Firestore).</li>
+    <li><strong>Multi-User Verification &amp; Privacy:</strong> Public community caller names are shown for unknown numbers only after at least three (3) unique contributors suggest a name. Public community responses omit raw phone numbers and return hash-based metadata only.</li>
+    <li><strong>User Control &amp; Deletion:</strong> Inside <em>Setup &rarr; Permissions &amp; Privacy</em>, you can delete your community votes and name suggestions at any time, or hide community name display locally via your privacy preference.</li>
+  </ul>
+
+  <h2>4. Optional Google Sign-In &amp; Google Drive Backup</h2>
+  <ul>
+    <li><strong>Google Sign-In / Firebase Authentication:</strong> Optional sign-in links community spam votes/suggestions to an authenticated account to prevent abuse and verify ownership for Call Vault PIN recovery.</li>
+    <li><strong>Google Drive App Backup:</strong> When you tap <em>Drive Backup</em>, your non-sensitive app settings backup JSON (<code>GameDialer-Backup.json</code>) is saved directly to your own Google Drive account. The developer has no access to your Google Drive files or credentials.</li>
+  </ul>
+
+  <h2>5. Advertising, Consent &amp; Diagnostics</h2>
+  <ul>
+    <li><strong>Google AdMob &amp; User Messaging Platform (UMP):</strong> GameDialer displays banner, native, and user-initiated rewarded ads (to unlock optional 24-hour UI themes) via Google Mobile Ads SDK. Where required by law (such as EEA/UK), UMP collects your ad consent choices. You can review or update consent anytime inside <em>Setup &rarr; Permissions &amp; Privacy &rarr; Privacy &amp; Ad Consent Options</em>. AdMob may process Advertising ID, IP address, app interaction events, and crash diagnostics per <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google's Privacy Policy</a>.</li>
+    <li><strong>Firebase Analytics &amp; Crashlytics:</strong> Used in aggregate to measure app stability, crash traces, and regional usage without collecting your phone numbers, contacts, or call audio. You can turn off usage analytics anytime inside <em>Setup &rarr; Permissions &amp; Privacy &rarr; Anonymous Usage Analytics</em>.</li>
+  </ul>
+
+  <h2>6. Data Security &amp; Retention</h2>
+  <p>
+    All network communication with Firebase and Google services is encrypted in transit using HTTPS/TLS. Community spam entries
+    are subject to automated server-side expiration and cleanup. Locally stored data remains under your control and is removed
+    when deleted in-app or when GameDialer is uninstalled.
+  </p>
+
+  <h2>7. Children's Privacy</h2>
+  <p>
+    GameDialer is not directed to children under the age of 13 (or the minimum digital consent age in your jurisdiction),
+    and we do not knowingly collect personal information from children.
+  </p>
+
+  <h2>8. Changes to This Policy</h2>
+  <p>
+    We may update this Privacy Policy as features evolve. The latest version and effective date will always be published at this URL.
+  </p>
+
+  <h2>9. Contact Us</h2>
+  <p>
+    If you have questions, privacy requests, or data-deletion inquiries, please contact:<br />
+    <strong>Delwar Hussain</strong><br />
+    Email: <a href="mailto:askpakur@gmail.com">askpakur@gmail.com</a><br />
+    Project Page: <a href="https://github.com/delwarcracker/GameDialer" rel="noopener noreferrer">github.com/delwarcracker/GameDialer</a>
+  </p>
+</main>
+</body>
+</html>
