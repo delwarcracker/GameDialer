@@ -1,5 +1,18 @@
 # GameDialer Changelog
 
+## ⚠️ IMPORTANT UPDATE — v3.8.1 (Build 31 — Swipe-to-Answer Fix, Zero Freeze/Blackout Loop & Android 16 Dynamic Island Fix)
+- **Swipe-to-Answer Gesture Overhaul (`SwipeToAnswerDock`):**
+  - Moved horizontal drag gesture tracking from the moving `.offset` thumb onto the stationary full-track container so pointer deltas never oscillate or stall mid-drag.
+  - Added `Modifier.systemGestureExclusion()` on the dock pill so Android 10–16 / HyperOS right/left edge back gestures cannot intercept or cancel answer/decline swipes.
+  - Tuned comfort trigger threshold (`0.54f` or `>= 0.34f` quick flick), triggered `onAnswer()` / `onDecline()` immediately upon release instead of waiting behind animations, and guaranteed auto-reset if the call state has not transitioned within `1.4s`.
+- **Preview Call & `InCallActivity` Relaunch Loop / Black-Screen Freeze Fix (`BannerPreviewController` + `InCallActivity`):**
+  - Fixed a critical relaunch loop where `BannerPreviewController.openFullScreenFromBanner()` re-launched `InCallActivity` on `onResume()` / `onNewIntent()`, causing main-thread UI freeze, unresponsive `End Call` / timer, black-screen focus lockouts, and suppressed Dynamic Island previews.
+  - Converted `isMorphingOut` to reactive Compose state, restored `setTranslucent(false)` on resume, and ensured `LaunchedEffect(state == null)` / banner transitions always settle cleanly without leaving a black overlay task.
+- **Android 11–16 Dynamic Island `WindowContext` & Fallback Watchdog (`FloatingCallBannerManager`):**
+  - Switched `TYPE_APPLICATION_OVERLAY` window metrics & attachment to an explicit `createWindowContext(TYPE_APPLICATION_OVERLAY)` on Android 11–16 (HyperOS / ColorOS / Funtouch OS), and extended visibility/fallback handling to preview sessions so missing OEM pop-up window permissions never fail silently.
+- **Verification:**
+  - Verified with **222/222** unit tests across `github` & `play` flavors (`111` + `111`), **0** Android Lint errors, `apksigner` signature check, and signed Play API 36 `.aab` + `.apk` / GitHub APK + KernelSU `.zip` builds.
+
 ## v3.8 (Build 29 — ColorOS / OPPO A57 Dynamic Island Fix, Emergency Safeguards, Swipe Dock Redesign & Play Store Release Readiness)
 - **ColorOS / OPPO & OEM Dynamic Island Vanish/Crash Fix (`FloatingCallBannerManager` + `DynamicIslandCustomViews` + `CallNotificationHelper` + `GameDialerInCallService`):**
   - Added a `320ms` overlay visibility watchdog (`visibilityWatchdogRunnable`) that detects OEM-suppressed `TYPE_APPLICATION_OVERLAY` windows (such as ColorOS background floating-window blocks) and automatically restores `InCallActivity` + keeps high-importance incoming `CallStyle` heads-up notifications active until the Dynamic Island overlay is genuinely visible on screen.
