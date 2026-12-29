@@ -48,21 +48,31 @@ On Android, standard dialers hijack the entire screen whenever a call arrives â€
 
 <table>
   <tr>
-    <td align="center" width="25%">
+    <td align="center" width="33%">
       <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/calls-dialpad.jpg" alt="Calls & Dialpad" width="210" />
       <br /><strong>Calls &amp; T9 Dialpad</strong>
     </td>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/game-mode-setup.jpg" alt="Game Mode, Themes & Setup" width="210" />
-      <br /><strong>Game Mode, Themes &amp; Setup</strong>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/calls-history.jpg" alt="Smart Call History & Spam Screening" width="210" />
+      <br /><strong>Call Log &amp; Spam Shield</strong>
     </td>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/recordings.jpg" alt="Call Recordings & Settings" width="210" />
-      <br /><strong>2-Way Recording &amp; Voicemail</strong>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/appearance-themes.jpg" alt="Themes, Quick SMS & Drive Backup" width="210" />
+      <br /><strong>Themes &amp; Cloud Backup</strong>
     </td>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/about-updater.jpg" alt="About & Direct Updater" width="210" />
-      <br /><strong>In-App Direct Updater</strong>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/setup-overview.jpg" alt="Setup & Control Center" width="210" />
+      <br /><strong>Setup &amp; Game Mode Hub</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/permissions-privacy.jpg" alt="Permissions & Privacy" width="210" />
+      <br /><strong>Permissions &amp; Privacy</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/recording-vault.jpg" alt="Encrypted Call Vault PIN" width="210" />
+      <br /><strong>Encrypted Vault PIN Gate</strong>
     </td>
   </tr>
 </table>
