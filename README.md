@@ -48,21 +48,31 @@ On Android, standard dialers hijack the entire screen whenever a call arrives â€
 
 <table>
   <tr>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/calls-dialpad.jpg" alt="Calls & Dialpad" width="210" />
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/calls-dialpad.jpg" alt="Calls & T9 Dialpad" width="240" />
       <br /><strong>Calls &amp; T9 Dialpad</strong>
     </td>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/game-mode-setup.jpg" alt="Game Mode, Themes & Setup" width="210" />
-      <br /><strong>Game Mode, Themes &amp; Setup</strong>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/calls-history.jpg" alt="Grouped Call History" width="240" />
+      <br /><strong>Grouped Call History</strong>
     </td>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/recordings.jpg" alt="Call Recordings & Settings" width="210" />
-      <br /><strong>2-Way Recording &amp; Voicemail</strong>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/appearance-themes.jpg" alt="9 Signature Themes" width="240" />
+      <br /><strong>9 Signature Themes</strong>
     </td>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/about-updater.jpg" alt="About & Direct Updater" width="210" />
-      <br /><strong>In-App Direct Updater</strong>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/setup-overview.jpg" alt="Game Mode & Setup" width="240" />
+      <br /><strong>Game Mode &amp; Setup</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/permissions-privacy.jpg" alt="Permissions & OEM Fixes" width="240" />
+      <br /><strong>Permissions &amp; OEM Fixes</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/delwarcracker/GameDialer/main/screenshots/recording-vault.jpg" alt="Encrypted Recording Vault" width="240" />
+      <br /><strong>2-Way Recording Vault</strong>
     </td>
   </tr>
 </table>
