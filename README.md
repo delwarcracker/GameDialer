@@ -17,11 +17,11 @@
     </a>
   </p>
   <p>
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.8.1/GameDialer-v3.8.1-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.8.2/GameDialer-v3.8.2-release.apk"><strong>⬇️ Download APK (Non-Root)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.8.1/GameDialer-v3.8.1-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/download/v3.8.2/GameDialer-v3.8.2-KernelSU.zip"><strong>⬇️ Download Root Module (.zip)</strong></a>
     &nbsp;•&nbsp;
-    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.8.1)</strong></a>
+    <a href="https://github.com/delwarcracker/GameDialer/releases/latest"><strong>🚀 Latest Release (v3.8.2)</strong></a>
     &nbsp;•&nbsp;
     <a href="https://github.com/delwarcracker/GameDialer/releases"><strong>📦 All Releases</strong></a>
     &nbsp;•&nbsp;
@@ -29,7 +29,7 @@
   </p>
 </div>
 
-> **⚠️ IMPORTANT UPDATE (`v3.8.1` — Build 31):** Mandatory stability update! Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.8.1** fixes Swipe-to-Answer edge-gesture stalls & `InCallActivity` relaunch-loop black screen freezes on Android 16 HyperOS, hardens Android 11–16 `WindowContext` Dynamic Island overlays & ColorOS/OPPO fallback watchdogs, protects **Emergency Calls** (`112`/`911`/`ACTION_DIAL`), routes incoming calls straight into the **Punch-Hole Dynamic Island** during active games, supports **Worldwide 55+ Country Spam Protection**, offers **9 Signature Themes** (**Obsidian** free + **Pitch Black, Cyber Mint, Abyssal, Synthwave, Crimson, 24K Noir, Aurora, Solaris** unlocked for 24h via rewarded ads), and verifies every OTA update with SHA-256.
+> **⚠️ IMPORTANT UPDATE (`v3.8.2` — Build 33):** Mandatory stability update! Normal dialers interrupt your game with a full-screen incoming call. **GameDialer v3.8.2** fixes the Android 16 Dynamic Island notification crash (`BadForegroundServiceNotificationException`), 160ms pre-launch overlay race & KernelSU same-version `/data/app/` mirror staleness, adds Vivo/OEM Dual-App startup & Compose duplicate-key crash guards, upgrades Google Sign-In & Play flavor isolation, protects **Emergency Calls** (`112`/`911`/`ACTION_DIAL`), routes incoming calls straight into the **Punch-Hole Dynamic Island** during active games, supports **Worldwide 55+ Country Spam Protection**, and verifies every OTA update with SHA-256.
 
 ---
 
@@ -118,8 +118,8 @@ On Android, standard dialers hijack the entire screen whenever a call arrives �
 
 | Device Type | Which File to Download | How to Install |
 | :--- | :--- | :--- |
-| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.8.1-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.8.1/GameDialer-v3.8.1-release.apk) | Install the APK directly — on first launch the **Setup Screen** guides you through required permissions & **Allow Restricted Settings** (`App Info → ⋮`). |
-| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.8.1-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.8.1/GameDialer-v3.8.1-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
+| **Non-Rooted Phone** *(Normal Android)* | [`GameDialer-v3.8.1-release.apk`](https://github.com/delwarcracker/GameDialer/releases/download/v3.8.2/GameDialer-v3.8.2-release.apk) | Install the APK directly — on first launch the **Setup Screen** guides you through required permissions & **Allow Restricted Settings** (`App Info → ⋮`). |
+| **Rooted Phone** *(KernelSU / Magisk)* | [`GameDialer-v3.8.1-KernelSU.zip`](https://github.com/delwarcracker/GameDialer/releases/download/v3.8.2/GameDialer-v3.8.2-KernelSU.zip) | Flash the `.zip` in **KernelSU / Magisk Manager → Modules → Install**, then reboot. Future module updates appear directly in Modules! |
 
 ### Recommended Setup Checklist (Especially Non-Root Vivo / iQOO / Xiaomi / Realme)
 1. On **first launch**, use the guided **Welcome to GameDialer Setup Screen** to set **Default phone app**, grant **Phone / Contacts / Notifications**, enable **Display over other apps**, and activate **Spam Screening**.

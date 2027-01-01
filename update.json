@@ -1,10 +1,10 @@
 {
-  "versionCode": 31,
-  "versionName": "3.8.1",
-  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.8.1/GameDialer-v3.8.1-release.apk",
-  "apkSha256": "1ea9c69ef7d61d7568379c8f964681b8f749abf76f2dfb08d90026e7cc7c4194",
-  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.8.1/GameDialer-v3.8.1-KernelSU.zip",
-  "kernelsuZipSha256": "203539bf3210df51286e834ef6e51b86b16a15f36550f4ed93364b393a3ee034",
+  "versionCode": 33,
+  "versionName": "3.8.2",
+  "apkUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.8.2/GameDialer-v3.8.2-release.apk",
+  "apkSha256": "a1cc6057df34916f5b3da6cabcbdd7b67c51ded052318cb8ad5bb17ba73e805d",
+  "kernelsuZipUrl": "https://github.com/delwarcracker/GameDialer/releases/download/v3.8.2/GameDialer-v3.8.2-KernelSU.zip",
+  "kernelsuZipSha256": "255856c4c8f80e6b41b017e6e6eb7bc05c38d053102f79c95961cc574e0a46d",
   "releasePageUrl": "https://github.com/delwarcracker/GameDialer/releases/latest",
-  "notes": "IMPORTANT UPDATE — v3.8.1 (Build 31): Fixes Swipe-to-Answer edge-gesture stall & thumb freeze, eliminates InCallActivity relaunch-loop black screen / UI freeze on Android 16 HyperOS, and upgrades Dynamic Island overlay to Android 11-16 WindowContext with fallback protection."
+  "notes": "IMPORTANT UPDATE — v3.8.2 (Build 33): Fixes Dynamic Island RemoteViews BadForegroundServiceNotificationException crash on Android 16, eliminates 160ms pre-launch overlay race & KernelSU same-version /data/app mirror staleness, adds Vivo/OEM startup & Compose duplicate-key guards, and updates Play Store Google Sign-In & Play policy flavor isolation."
 }

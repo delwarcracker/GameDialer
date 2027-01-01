@@ -1,6 +1,27 @@
 # GameDialer Changelog
 
-## ⚠️ IMPORTANT UPDATE — v3.8.1 (Build 31 — Swipe-to-Answer Fix, Zero Freeze/Blackout Loop & Android 16 Dynamic Island Fix)
+## ⚠️ IMPORTANT UPDATE — v3.8.2 (Build 33 — Dynamic Island Crash & Race Fix, KernelSU Priv-App Sync, Vivo/OEM Hardening & Play Store Sign-In Fix)
+- **Fatal `BadForegroundServiceNotificationException` Dynamic Island Crash Fix (`notification_call_banner_big.xml` + `FloatingCallBannerManager` + `CallNotificationHelper`):**
+  - Replaced unsupported `<View>` spacer tag in `notification_call_banner_big.xml` with `@RemoteView`-safe `<FrameLayout>`, eliminating `BadForegroundServiceNotificationException` (`InflateException: Error inflating class android.view.View`) whenever minimizing/routing a real foreground call (`ID 1001`) into Dynamic Island mode.
+  - Added `Bitmap.Config.HARDWARE` software copy guard in `CallNotificationHelper.toCircularBitmap` and fixed `notif_sub_status` `layout_weight="1"` so ongoing chronometer timers are never clipped.
+- **Incoming Ringing Dynamic Island, 160ms Pre-Launch Race & Heads-Up Notification Clash Fix (`FloatingCallBannerManager` + `GameDialerInCallService` + `InCallActivity`):**
+  - Fixed swiping up an incoming ringing call (`Call.STATE_RINGING`) from full screen collapsing into a tiny pill without Answer/Decline controls (`computeInitialCollapseState` now keeps ringing calls expanded).
+  - Tracked synchronous overlay attachment (`isBannerOverlayAttachedOrVisible`) so minimizing to Dynamic Island no longer triggers an overlapping Android `IMPORTANCE_HIGH` `CallStyle` heads-up popup right across the top of the screen, and added a `180ms` layout retry in `visibilityWatchdogRunnable` plus ongoing notification fallback updates.
+  - Added `CallStateStore.isWithinAutoBannerGraceWindow()` + `InCallActivity` guard and main-thread posting in `minimizeToBanner` so stale `160ms` fallback `PendingIntent`s cannot force full-screen over a newly activated Dynamic Island.
+- **KernelSU System Priv-App Module Reliability (`kernelsu-module/service.sh`):**
+  - Added SHA-256 comparison (`apk_differs_from_src`) when mirroring `/system/priv-app/GameDialer/GameDialer.apk` to `/data/app/` (`UPDATED_SYSTEM_APP`), ensuring every KernelSU `.zip` flash cleanly promotes `CAPTURE_AUDIO_OUTPUT` and updates `/data/app/` even across same-`versionCode` hotfixes.
+- **Vivo / OEM Startup & Dual-App Crash Fix (`GameDetectionEngine` + `PermissionHelper` + `DialerViewModel`):**
+  - Wrapped `PackageManager.queryIntentActivities`, per-app `loadLabel()`, and `isGamePackage()` lookups inside safe `runCatching` guards so Vivo/OEM Dual/Cloned app profiles or malformed launcher entries never throw an uncaught `RuntimeException` during startup.
+  - Guarded all `RoleManager`, `TelecomManager`, `Settings.canDrawOverlays`, and runtime permission queries in `PermissionHelper.checkPermissionsStatus()` and hardened `DialerViewModel.init` / ViewModel coroutine launches with a global `CoroutineExceptionHandler` (`safeLaunch`).
+- **Duplicate Contact Row & Dynamic Island `WindowContext` Crash Guards (`ContactsScreen` + `InCallActivity` + `FloatingCallBannerManager`):**
+  - Replaced duplicate-prone Compose `LazyRow` / `LazyColumn` contact keys with indexed keys (`itemsIndexed`) in `ContactsScreen` favorites and `InCallActivity` add-call sheet.
+  - Unified `OverlayHost.uiContext` inside `FloatingCallBannerManager` so every `TYPE_APPLICATION_OVERLAY` view uses the active `WindowContext` consistently across Android 11–16 OEM skins (Funtouch OS / HyperOS / ColorOS).
+- **Play Store Google Sign-In, Flavor Policy Isolation & Data Safety (`FirebaseAuthManager` + `DialerViewModel` + `AboutAndUpdateDialog` + `GameModeMaintenanceWorker`):**
+  - Broadened Credential Manager fallback from `GetSignInWithGoogleOption` to `GetGoogleIdOption` on non-cancellation errors, restored clean `Cancelled` handling on back-press, disabled GitHub OTA checks completely when `!BuildConfig.ENABLE_SELF_UPDATE_OTA`, and hardened `deleteMyAccountAndData()` (`user_backups/{uid}` cleanup + failure guard).
+- **Verification:**
+  - Verified with **226/226** unit tests across `play` & `github` flavors (`113` + `113`), **0** Android Lint errors, `jarsigner` + `apksigner` signature checks, and `unzip -tq` KernelSU zip integrity.
+
+## v3.8.1 (Build 31 — Swipe-to-Answer Fix, Zero Freeze/Blackout Loop & Android 16 Dynamic Island Fix)
 - **Swipe-to-Answer Gesture Overhaul (`SwipeToAnswerDock`):**
   - Moved horizontal drag gesture tracking from the moving `.offset` thumb onto the stationary full-track container so pointer deltas never oscillate or stall mid-drag.
   - Added `Modifier.systemGestureExclusion()` on the dock pill so Android 10–16 / HyperOS right/left edge back gestures cannot intercept or cancel answer/decline swipes.
